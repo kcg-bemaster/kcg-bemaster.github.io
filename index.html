@@ -14,6 +14,7 @@
   --R: #e5534b; --U: #4a8ae8; --Y: #d4a514; --W: #c4cbd4; --K: #000000; --ALL: #9f67ff;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }     /* iOS makes some of the letters bigger when the phone is held sideways */
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
   font: 14px/1.45 "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Segoe UI", "Noto Sans JP", sans-serif; }
 button, select, input, textarea { font: inherit; color: inherit; }
@@ -196,25 +197,31 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
 .busy, .muted { color: var(--muted); }
 .rec { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); }
 
+#top #lLayout { display: none; } #top #lLayout.on { display: flex; }          /* the switch of the browser version */
+</style>
+<style id="phoneCss" media="(max-width: 900px)">
 /* ---- phones and other narrow screens (the browser version on an iPhone, 2026-12-19): one column that scrolls, the decision fixed at
-   the bottom of the screen, the card's text over the page when a card is tapped */
-@media (max-width: 900px) {
+   the bottom of the screen, the card's text over the page when a card is tapped.  The script (setLayout) turns this sheet on and off in
+   the browser version; the PC program goes by the width of its window, as the media attribute says. */
   html, body { height: auto; }
   input, select, textarea { font-size: 16px; }                     /* iOS Safari zooms into a field with smaller letters */
-  #app { display: block; height: auto; min-width: 0; }
+  #app { display: block; height: auto; min-width: 0; max-width: 900px; margin: 0 auto; }
   #top { position: sticky; top: 0; z-index: 12; gap: 6px; padding: 5px 8px; }
-  #top h1 { font-size: 13px; margin: 0; width: 100%; }
+  #top h1 { font-size: 13px; line-height: 1.25; margin: 0; flex: 1 1 calc(100% - 215px); order: -2; }
+  #top h1 small { display: block; margin: 0 !important; }            /* the browser version's 非公式のファンツール: a line of its own, never cut off */
+  #lLayout { order: -1; }
   #top button { padding: 4px 9px; font-size: 13px; }
   #top label { font-size: 12px; }
-  #top label select { font-size: 13px; }
+  #top label select { font-size: 16px; padding: 1px 2px; }           /* smaller letters: iOS makes the whole page bigger when the list is opened */
   #top .sp, #file { display: none; }
   #main { display: block; padding: 6px 6px 50vh; }
   #boardwrap { display: block; }
   #board { overflow: visible; gap: 5px; }
+  #main { overflow-x: clip; }                                       /* a browser makes the whole page smaller when something is wider than the screen */
   .side { padding: 4px 6px 6px; border-left-width: 4px; }
   .rowlabel { font-size: 11px; margin-top: 3px; }
-  .row { gap: 3px; }
-  .slot { min-height: 70px; padding: 2px; }
+  .row { gap: 3px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .slot { min-height: 70px; padding: 2px; min-width: 0; }
   .slot .tile { min-height: 64px; }
   .slot .pos { font-size: 10px; right: 3px; }
   .tile { padding: 2px 4px 3px; min-height: 52px; border-left-width: 4px; }
@@ -239,7 +246,7 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
   .cnts .c b { font-size: 15px; }
   .turnno { font-size: 18px; }
   #side { display: block; }
-  #ask { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-height: 46vh; border-radius: 12px 12px 0 0; border-width: 2px 0 0; border-color: var(--hot);
+  #ask { position: fixed; left: 0; right: 0; bottom: 0; max-width: 900px; margin: 0 auto; z-index: 15; max-height: 46vh; border-radius: 12px 12px 0 0; border-width: 2px 0 0; border-color: var(--hot);
     box-shadow: 0 -6px 18px rgba(0, 0, 0, .55); padding: 4px 10px 10px; }
   #ask.mini { max-height: 5.4em; overflow: hidden; }
   #ask .grab { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 2px; cursor: pointer; }
@@ -257,7 +264,6 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
   .concept { grid-column: auto; }
   #menu { max-width: 92vw; }
   #menu button { padding: 9px 10px; }
-}
 </style>
 </head>
 <body>
@@ -274,6 +280,13 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
         <option value="turn">ターンプレイヤー</option>
         <option value="p0">P0 に固定</option>
         <option value="p1">P1 に固定</option>
+      </select>
+    </label>
+    <label id="lLayout" title="画面の並べ方。自動：スマートフォンかパソコンかを、このページが見分けます">画面
+      <select id="sLayout">
+        <option value="auto">自動</option>
+        <option value="phone">スマホ用</option>
+        <option value="pc">パソコン用</option>
       </select>
     </label>
     <span class="sp"></span>
@@ -293,8 +306,8 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=318b8a2c70d6"></script>
-<script src="web.js?v=318b8a2c70d6"></script>
+<script src="config.js?v=6e0dfb6d0c86"></script>
+<script src="web.js?v=6e0dfb6d0c86"></script>
 <script>
 'use strict';
 const TOKEN = '';
@@ -307,9 +320,36 @@ let S = null, CARDS = {}, INIT = null, picks = [], assignPick = {}, tab = 'log',
 let SEL = null;                 // the card in the card panel: {code, uid (an Artist on a stage) or null}
 let overTrash = null;           // the player whose trash is open over the board, or null
 let diceSeen = -1;
-const prefs = Object.assign({hide: false, view: 'decider'}, JSON.parse(localStorage.getItem('bemaster') || localStorage.getItem('handplay') || '{}'));
+const prefs = Object.assign({hide: false, view: 'decider', layout: 'auto'}, JSON.parse(localStorage.getItem('bemaster') || localStorage.getItem('handplay') || '{}'));
 const $ = id => document.getElementById(id);
-const isPhone = () => matchMedia('(max-width: 900px)').matches;      // the narrow layout (the CSS at the end of the style)
+
+// ---------------------------------------------------------------- the layout: a phone's (the style sheet phoneCss) or a computer's
+// The PC program: by the width of its window, as ever.  The browser version looks at the device: a touch screen with a short side under 600 px is a
+// phone, whichever way it is held; everything else goes by the width too.  The switch 画面 overrides that (prefs.layout).
+const narrow = matchMedia('(max-width: 900px)'), touch = matchMedia('(pointer: coarse)');
+let phone = false;
+const isPhone = () => phone;
+function deviceWidth() {           // of a touch screen as it is held now (not of the page, which the computer's layout makes wider)
+  const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), t = screen.orientation && screen.orientation.type;
+  return (t ? t.startsWith('portrait') : matchMedia('(orientation: portrait)').matches) ? a : b;
+}
+function looksLikePhone() {
+  if (!touch.matches) return narrow.matches;
+  return Math.min(screen.width, screen.height) < 600 || deviceWidth() <= 900;
+}
+function setLayout() {
+  const was = phone;
+  if (!window.BM_LOCAL) phone = narrow.matches;
+  else {
+    phone = prefs.layout === 'phone' || (prefs.layout !== 'pc' && looksLikePhone());
+    $('phoneCss').media = phone ? 'all' : 'not all';
+    $('sLayout').options[0].textContent = '自動（' + (looksLikePhone() ? 'スマホ' : 'パソコン') + '）';
+    // the computer's layout is 1240 px wide: a touch screen with less room shows all of it, smaller (two fingers make it bigger)
+    const v = document.querySelector('meta[name=viewport]'), want = !phone && touch.matches && deviceWidth() < 1240 ? 'width=1260' : 'width=device-width, initial-scale=1';
+    if (v.content !== want) v.content = want;
+  }
+  if (phone !== was) { $('info').classList.remove('open'); $('ask').classList.remove('mini'); render(); }
+}
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -703,9 +743,11 @@ function renderAsk() {
     el.append(h('div', {class: 'busy'}, optCodes.length ? 'この効果で見えているカード（全 ' + shown.length + ' 枚。選べるものは下に並んでいます）：' : 'この効果で見えているカード：'),
       h('div', {class: 'cards'}, shown.map(c => viewTile(c, false))));
   }
-  const ta = h('textarea', {id: 'note', 'data-n': q.n, placeholder: 'なぜこう打つ？（任意。この決定と一緒に記録に残ります。先に書いてから選択肢を押してください）'});
-  ta.value = keepNote;
-  el.append(ta);
+  if (!window.BM_LOCAL) {                        // not in the browser version (the user, 2026-12-19)
+    const ta = h('textarea', {id: 'note', 'data-n': q.n, placeholder: 'なぜこう打つ？（任意。この決定と一緒に記録に残ります。先に書いてから選択肢を押してください）'});
+    ta.value = keepNote;
+    el.append(ta);
+  }
   if (q.assign) {
     const st = assignInfo(q), bar = h('div', {class: 'bar'});
     el.append(renderAssign(q));
@@ -819,7 +861,7 @@ function renderPane() {
           + (e.joined != null ? '　（#' + e.joined + ' と同じ画面で決定）' : '')),
         h('div', null, '→ ' + e.label),
         e.note ? h('div', {class: 'nt'}, 'メモ：' + e.note) : null,
-        mine ? h('div', {class: 'bar'}, h('button', {onclick: () => editNote(e)}, e.note ? 'メモを直す' : 'メモを書く'), h('button', {onclick: () => undo(e.n)}, 'ここに戻って打ち直す')) : null));
+        mine ? h('div', {class: 'bar'}, window.BM_LOCAL ? null : h('button', {onclick: () => editNote(e)}, e.note ? 'メモを直す' : 'メモを書く'), h('button', {onclick: () => undo(e.n)}, 'ここに戻って打ち直す')) : null));
     }
     el.scrollTop = same ? y : 0;
   }
@@ -874,12 +916,12 @@ function showTrash(i) {
   inner.scrollTop = y;
   markSel();
 }
-const GROUPN = {main: 'デッキ', code: 'デッキコードから作ったデッキ', live: 'リーグ学習中のAI版'};
+const GROUPN = [['main', 'デッキ'], ['code', 'デッキコードから作ったデッキ'], ['live', 'リーグ学習中のAI版']];
 function deckOptions() {
   const out = [];
-  for (const g of ['main', 'code', 'live']) {
+  for (const [g, label] of (INIT.groups || []).concat(GROUPN)) {           // INIT.groups: those of the browser version (web/decks.json)
     const ds = INIT.decks.filter(d => d.group === g);
-    if (ds.length) out.push(h('optgroup', {label: GROUPN[g]}, ds.map(deckOption)));
+    if (ds.length) out.push(h('optgroup', {label}, ds.map(deckOption)));
   }
   return out;
 }
@@ -919,6 +961,7 @@ async function newDlg() {
     h('div', {class: 'bar', style: 'margin-top:12px'}, h('button', {class: 'primary', onclick: startNew}, '開始'),
       h('span', {class: 'busy', style: 'font-size:12px'}, INIT.web ? 'デッキコードから作ったデッキと対局の記録は、このブラウザーの中に保存されます（「記録を開く」から書き出せます）。'
         : 'デッキ：' + INIT.decks_folder + '（.py を 1 つ置くと 1 つ増えます）　記録：' + INIT.folder + '　AI学習用：' + INIT.train)));
+  if (INIT.decks.some(d => d.id === INIT.first)) $('dA').value = INIT.first;
   $('dB').value = INIT.decks.some(d => d.id === INIT.rival) ? INIT.rival : INIT.decks[0].id;
   $('dA').addEventListener('change', upd); $('dB').addEventListener('change', upd); upd();
 }
@@ -1014,6 +1057,15 @@ $('bUndo').addEventListener('click', () => undo(null));
 $('cHide').checked = prefs.hide; $('sView').value = prefs.view;
 $('cHide').addEventListener('change', () => { prefs.hide = $('cHide').checked; localStorage.setItem('bemaster', JSON.stringify(prefs)); render(); });
 $('sView').addEventListener('change', () => { prefs.view = $('sView').value; localStorage.setItem('bemaster', JSON.stringify(prefs)); render(); });
+if (window.BM_LOCAL) {
+  $('lLayout').classList.add('on');
+  $('sLayout').value = ['phone', 'pc'].includes(prefs.layout) ? prefs.layout : 'auto';
+  $('sLayout').addEventListener('change', () => { prefs.layout = $('sLayout').value; localStorage.setItem('bemaster', JSON.stringify(prefs)); setLayout(); });
+}
+narrow.addEventListener('change', setLayout);
+addEventListener('resize', setLayout);
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', setLayout);
+setLayout();
 for (const b of $('tabs').children) b.addEventListener('click', () => { tab = b.dataset.t; renderPane(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if ($('veil').classList.contains('on')) closeDlg(); else if (overTrash != null) closeOver(); hideMenu(); closeInfo(); } });
 (async () => {
