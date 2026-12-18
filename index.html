@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神椿TCG BeMaster(v1.00)（非公式）</title>
+<meta name="description" content="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO">
+<meta name="apple-mobile-web-app-title" content="BeMaster">
+<style>
+:root {
+  color-scheme: dark;            /* dark like the strip in the middle (the user, 2026-12-19); native controls and scroll bars follow */
+  --bg: #0f131a; --panel: #1a1f29; --ink: #e6ebf2; --muted: #9aa6b8; --line: #343d4f; --soft: #232a37; --btn: #262e3c;
+  --p0: #2dd4bf; --p1: #fbbf24; --go: #3b82f6; --hot: #f59e0b; --bad: #f87171; --sel: #38bdf8;
+  --R: #e5534b; --U: #4a8ae8; --Y: #d4a514; --W: #c4cbd4; --K: #000000; --ALL: #9f67ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Segoe UI", "Noto Sans JP", sans-serif; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--btn); border-radius: 6px; padding: 5px 10px; }
+button:hover { border-color: #6b7890; }
+select option { background: var(--panel); color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--go); border-color: var(--go); color: #fff; }
+#app { display: grid; grid-template-rows: auto 1fr; height: 100vh; min-width: 1240px; }
+#top { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+#top h1 { font-size: 16px; margin: 0 8px 0 0; }
+#top .sp { flex: 1; }
+#top label { color: var(--muted); display: flex; align-items: center; gap: 4px; }
+#file { color: var(--muted); font-size: 12px; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#main { display: grid; grid-template-columns: minmax(780px, 1fr) 450px; gap: 10px; padding: 10px; min-height: 0; }
+#boardwrap { position: relative; min-height: 0; display: flex; }
+#board { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; flex: 1; }
+#side { display: grid; grid-template-rows: auto minmax(170px, 1fr) minmax(130px, 26%); gap: 8px; min-height: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.side { padding: 6px 10px 8px; border-left: 5px solid var(--line); }
+.side.p0 { border-left-color: var(--p0); } .side.p1 { border-left-color: var(--p1); }
+.side.deciding { box-shadow: 0 0 0 2px var(--hot) inset; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.who { font-weight: 700; } .p0 .who { color: var(--p0); } .p1 .who { color: var(--p1); }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; background: var(--soft); white-space: nowrap; }
+.row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px; }
+.rowlabel { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.hand { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; min-height: 40px; }
+.tile { position: relative; border: 1px solid var(--line); border-left: 5px solid var(--W); border-radius: 6px; background: #222a37; padding: 4px 6px 5px; min-height: 64px;
+  cursor: pointer; overflow: hidden; }
+.tile:hover { border-color: #6b7890; }
+.tile .l1 { display: flex; gap: 5px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.tile .kind { font-weight: 700; border-radius: 3px; padding: 0 4px; color: #fff; background: #64748b; font-size: 11px; }
+.kind.A, .chip.kA { background: #475569; color: #fff; } .kind.S, .chip.kS { background: #0e7490; color: #fff; }
+.kind.M, .chip.kM { background: #7e22ce; color: #fff; } .kind.D, .chip.kD { background: #15803d; color: #fff; }
+.tile .nm { font-weight: 600; line-height: 1.25; word-break: break-all; }
+.tile .ttl { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .ex { font-size: 11px; color: var(--muted); line-height: 1.3; max-height: 2.6em; overflow: hidden; }
+.tile.cR { border-left-color: var(--R); } .tile.cU { border-left-color: var(--U); } .tile.cY { border-left-color: var(--Y); }
+.tile.cW { border-left-color: var(--W); } .tile.cK { border-left-color: var(--K); } .tile.cALL { border-left-color: var(--ALL); }
+.tile.kM, .tile.kD { border-left-color: #8793a8; }
+.tile.kM { background: #3a3418; } .tile.kD { background: #182c45; }            /* Magic yellowish, Direction bluish (the user, 2026-12-18), dark */
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.mdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: -1px; margin-right: 1px; }
+.mdot.a { background: #dc2626; } .mdot.b { background: #2563eb; } .mdot.o { background: #7e22ce; }
+.tile .ent { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.hand .tile { width: 138px; }
+.tile.can { box-shadow: 0 0 0 2px var(--hot); }
+.tile.sel { outline: 3px solid var(--sel); outline-offset: -1px; }
+.tile.picked { box-shadow: 0 0 0 3px var(--go); }
+.tile .ord { position: absolute; right: 4px; top: 3px; background: var(--go); color: #fff; border-radius: 999px; min-width: 18px; text-align: center; font-size: 11px; padding: 0 4px; }
+.slot { border: 1px dashed #3d4759; border-radius: 6px; min-height: 96px; padding: 3px; background: #151a23; position: relative; }
+.slot.center { background: #172038; border-color: #3f5d93; }
+.slot .pos { position: absolute; right: 5px; bottom: 2px; color: #5d6880; font-size: 12px; }
+.slot.can { box-shadow: 0 0 0 2px var(--hot); cursor: pointer; }
+.slot .tile { min-height: 88px; }
+.art.standby { background: repeating-linear-gradient(135deg, #262d3a, #262d3a 8px, #1c222d 8px, #1c222d 16px); }
+.badge { font-size: 11px; border-radius: 3px; padding: 0 4px; border: 1px solid; white-space: nowrap; }
+.badge.act { color: #86efac; border-color: #2f6b45; background: #12291c; } .badge.sb { color: #fdba74; border-color: #7c4a2a; background: #2d1a10; }
+.att { font-size: 11px; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 3px; }
+.att span { border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; background: var(--soft); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att span.eq { border-color: #6d4fa3; background: #2a2140; font-weight: 600; } .att span.ps { border-color: #2b7a70; background: #122d2a; }
+.dirs .slot { min-height: 46px; } .dirs .tile { min-height: 40px; } .dirs .tile.used { opacity: .6; }
+.back { width: 46px; height: 60px; border-radius: 5px; border: 1px solid #56617a; background: repeating-linear-gradient(45deg, #3a4354, #3a4354 6px, #2e3646 6px, #2e3646 12px); }
+
+/* ---- the strip between the two sides: both players' counters, the LIMITED mark, the last die */
+#strip { --tk: 13px; display: grid; grid-template-columns: 1fr auto; gap: 8px; background: #1e2430; color: #e8edf3; border-radius: 10px; padding: 6px 8px; }
+@media (min-width: 1750px) { #strip { --tk: 16px; } }
+#strip .rows { display: flex; flex-direction: column; gap: 5px; min-width: 0; overflow-x: auto; }
+.prow { display: flex; align-items: stretch; gap: 5px; padding: 4px 5px; border-radius: 8px; background: #262d3b; border-left: 6px solid; }
+@media (max-width: 1500px) { .prow { flex-wrap: wrap; } }
+.prow.p0 { border-left-color: #2dd4bf; } .prow.p1 { border-left-color: #fbbf24; }
+.prow.deciding { box-shadow: 0 0 0 2px var(--hot) inset; }
+.pn { flex: 1 1 160px; min-width: 150px; max-width: 330px; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.pn .l1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.pn .who { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 40px; }
+.pn .tt { font-size: 11px; color: #aab4c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pn .tt .yes { color: #86efac; font-weight: 700; }
+.prow.p0 .who { color: #5eead4; } .prow.p1 .who { color: #fcd34d; }
+.pn .ttl2 { font-size: 11px; color: #aab4c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; margin: 1px 0; }
+.tg { font-size: 11px; border: 1px solid #56617a; border-radius: 999px; padding: 0 7px; color: #d5dbe6; white-space: nowrap; }
+.tg.turn { background: #f59e0b; border-color: #f59e0b; color: #1b1f24; font-weight: 700; }
+.tg.ask { background: #38bdf8; border-color: #38bdf8; color: #0b1220; font-weight: 700; }
+.g { flex: 0 0 auto; background: #1a202b; border: 1px solid #39435a; border-radius: 8px; padding: 3px 6px 5px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.gl { font-size: 11px; color: #aab4c3; white-space: nowrap; display: flex; align-items: baseline; gap: 4px; }
+.gl b { font-size: 18px; color: #fff; line-height: 1; }
+.gl small { color: #8793a8; }
+.tk { display: grid; gap: 2px; }
+.tk i { display: block; border-radius: 50%; width: var(--tk); height: var(--tk); border: 2px solid #4a556d; background: #232a37; }
+.tk.coins { grid-template-columns: repeat(5, var(--tk)); }
+.tk.coins i.on { background: radial-gradient(circle at 35% 30%, #fff3b0, #f5c518 45%, #b7860b); border-color: #8a6508; box-shadow: 0 0 6px rgba(245, 197, 24, .75); }
+.tk.mana, .tk.nz { grid-auto-flow: column; justify-content: start; }
+.tk.mana { grid-auto-columns: var(--tk); } .tk.nz { grid-auto-columns: calc(var(--tk) - 2px); }
+.g.a .tk i.on { background: radial-gradient(circle at 35% 30%, #fecaca, #ef4444 50%, #991b1b); border-color: #7f1d1d; box-shadow: 0 0 6px rgba(239, 68, 68, .75); }
+.g.b .tk i.on { background: radial-gradient(circle at 35% 30%, #bfdbfe, #3b82f6 50%, #1e3a8a); border-color: #1e3a8a; box-shadow: 0 0 6px rgba(59, 130, 246, .8); }
+.g.o .tk i.on { background: radial-gradient(circle at 35% 30%, #f3e8ff, #a855f7 50%, #581c87); border-color: #581c87; box-shadow: 0 0 6px rgba(168, 85, 247, .8); }
+.g.a .gl span { color: #fca5a5; } .g.b .gl span { color: #93c5fd; } .g.o .gl span { color: #d8b4fe; }
+.gl span { font-weight: 700; font-size: 12px; }
+.tk.nz i { border-radius: 3px; width: calc(var(--tk) - 2px); height: calc(var(--tk) + 4px); border: 2px dashed #4a556d; background: transparent; }
+.tk.nz i.on { border: 2px solid #e2e8f0; background: repeating-linear-gradient(45deg, #64748b, #64748b 3px, #334155 3px, #334155 6px); box-shadow: 0 0 6px rgba(226, 232, 240, .55); }
+.g.nzg.has { border-color: #94a3b8; }
+.g.lim { align-items: center; min-width: 72px; }
+.limb { font-weight: 800; font-size: 11px; letter-spacing: .5px; border-radius: 5px; padding: 2px 6px; border: 1px solid transparent; }
+.g.lim.on .limb { background: linear-gradient(135deg, #c026d3, #6d28d9); color: #fff; box-shadow: 0 0 9px rgba(192, 38, 211, .85); }
+.g.lim.used .limb { background: #3b4254; color: #8793a8; text-decoration: line-through; }
+.g.lim.none .limb { background: transparent; color: #5d6880; border: 1px dashed #4a556d; }
+.g.lim .gl { justify-content: center; } .g.lim.on .gl { color: #f0abfc; }
+.g.cnts { flex-direction: row; align-items: stretch; gap: 9px; padding: 3px 8px 4px; }
+.cnts .c { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 6px; padding: 0 2px; }
+.cnts .c b { font-size: 19px; line-height: 1.05; }
+.cnts .c.click { cursor: pointer; } .cnts .c.click:hover { background: #2c3547; }
+.cnts .star { color: var(--hot); }
+#strip .mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 118px; padding: 2px 2px 2px 8px; border-left: 1px solid #39435a; text-align: center; }
+.turnno { font-size: 22px; font-weight: 800; line-height: 1; }
+.turnwho { font-size: 12px; color: #d5dbe6; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seed { font-size: 11px; color: #8793a8; }
+.dicebox { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+.dicebox .dl { font-size: 11px; color: #aab4c3; text-align: left; line-height: 1.3; } .dicebox .dl b { color: #fff; font-size: 13px; }
+.die { display: inline-block; line-height: 0; }
+.die .face { fill: #fde047; stroke: #a16207; stroke-width: 2; } .die .pips { fill: #1f2937; }
+.die.none .face { fill: #262d3b; stroke: #4a556d; stroke-dasharray: 4 3; } .die.none .pips { fill: #7c879b; }
+.die.pop svg { animation: pop .55s ease-out; }
+@keyframes pop { 0% { transform: scale(.4) rotate(-50deg); } 60% { transform: scale(1.18) rotate(8deg); } 100% { transform: none; } }
+
+/* ---- right column: the decision, the card, the logs */
+#ask { padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 44vh; overflow: auto; }
+#ask .decider { font-weight: 700; padding: 2px 8px; border-radius: 4px; color: #0b1220; display: inline-block; }
+#ask .decider.p0 { background: var(--p0); } #ask .decider.p1 { background: var(--p1); }
+#ask .prompt { font-size: 15px; }
+.causetext { flex: 1; min-width: 150px; font-size: 12px; color: var(--muted); max-height: 7.2em; overflow: auto; white-space: pre-wrap; }
+.opts { display: flex; flex-direction: column; gap: 5px; }
+.opts button { text-align: left; }
+.opts button.picked { border-color: var(--go); box-shadow: 0 0 0 2px var(--go) inset; }
+.opts .grp { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.cards { display: flex; flex-wrap: wrap; gap: 6px; } .cards .tile { width: 128px; }
+.assign { display: flex; flex-direction: column; gap: 6px; }
+.arow { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; }
+.aopts { display: flex; flex-wrap: wrap; gap: 5px; }
+.aopts button.picked { border-color: var(--go); background: var(--go); color: #fff; }
+textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: var(--soft); }
+#info { padding: 8px 10px 10px; overflow: auto; min-height: 0; border-top: 3px solid var(--sel); }
+#info h2 { font-size: 15px; margin: 0 0 4px; line-height: 1.3; }
+#info .where { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+#info .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+#info .chips .chip { font-size: 12px; }
+#info details { margin-top: 6px; } #info summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 3px 0; }
+.eqh { margin-top: 10px; padding: 3px 8px; border-radius: 6px; background: #2a2140; border: 1px solid #6d4fa3; font-size: 13px; }
+.sgh { margin-top: 8px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sgh span.sg { border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; background: var(--soft); cursor: pointer; color: var(--ink); }
+.txt { white-space: pre-wrap; background: var(--soft); border-radius: 6px; padding: 7px 9px; margin: 5px 0; font-size: 13px; }
+.qa { border-top: 1px solid var(--line); padding: 6px 0; font-size: 13px; } .qa .q { font-weight: 600; }
+#logbox { display: flex; flex-direction: column; min-height: 0; }
+#tabs { display: flex; gap: 6px; padding: 6px 8px 0; }
+#tabs button { padding: 3px 10px; }
+#tabs button.on { background: var(--go); color: #fff; border-color: var(--go); }
+#pane { flex: 1; min-height: 0; overflow: auto; padding: 6px 10px 10px; font-size: 13px; }
+#pane .ln { white-space: pre-wrap; font-size: 12px; padding: 1px 0; }
+#pane .ln.new { background: #3a3112; } #pane .ln.turn { color: #7fb0ff; font-weight: 600; margin-top: 4px; }
+.hi { border-bottom: 1px solid var(--soft); padding: 4px 0; } .hi .meta { color: var(--muted); font-size: 12px; }
+.hi .nt { color: #fdba74; } .hi button { padding: 1px 7px; font-size: 12px; }
+#veil { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: none; align-items: flex-start; justify-content: center; padding-top: 5vh; z-index: 20; }
+#veil.on { display: flex; }
+#dlg { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; width: min(900px, 94vw); max-height: 88vh; overflow: auto; padding: 16px 18px; }
+#dlg h2, #over h2 { margin: 0 0 10px; font-size: 17px; }
+#dlg .x, #over .x { float: right; }
+#over { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); display: none; padding: 16px; z-index: 10; }
+#over.on { display: block; }
+#over .inner { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; max-height: 100%; overflow: auto; padding: 14px 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.form { display: grid; grid-template-columns: 130px 1fr; gap: 8px 10px; align-items: center; }
+.form input[type=text], .form select { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.concept { grid-column: 1/3; font-size: 12px; color: var(--muted); max-height: 24vh; overflow: auto; white-space: pre-wrap; background: var(--soft); border-radius: 6px; padding: 6px 9px; }
+.concept b { color: var(--ink); }
+#menu { position: fixed; z-index: 30; background: var(--panel); border: 1px solid #56617a; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); padding: 5px; display: none; max-width: 480px; }
+#menu.on { display: block; }
+#menu button { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 6px 9px; }
+#menu button:hover { background: #2a3550; }
+#menu .hd { color: var(--muted); font-size: 12px; padding: 2px 9px; }
+.err { color: var(--bad); white-space: pre-wrap; }
+.over { background: #12291c; border: 1px solid #2f6b45; color: #86efac; border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+.busy, .muted { color: var(--muted); }
+.rec { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); }
+
+/* ---- phones and other narrow screens (the browser version on an iPhone, 2026-12-19): one column that scrolls, the decision fixed at
+   the bottom of the screen, the card's text over the page when a card is tapped */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  input, select, textarea { font-size: 16px; }                     /* iOS Safari zooms into a field with smaller letters */
+  #app { display: block; height: auto; min-width: 0; }
+  #top { position: sticky; top: 0; z-index: 12; gap: 6px; padding: 5px 8px; }
+  #top h1 { font-size: 13px; margin: 0; width: 100%; }
+  #top button { padding: 4px 9px; font-size: 13px; }
+  #top label { font-size: 12px; }
+  #top label select { font-size: 13px; }
+  #top .sp, #file { display: none; }
+  #main { display: block; padding: 6px 6px 50vh; }
+  #boardwrap { display: block; }
+  #board { overflow: visible; gap: 5px; }
+  .side { padding: 4px 6px 6px; border-left-width: 4px; }
+  .rowlabel { font-size: 11px; margin-top: 3px; }
+  .row { gap: 3px; }
+  .slot { min-height: 70px; padding: 2px; }
+  .slot .tile { min-height: 64px; }
+  .slot .pos { font-size: 10px; right: 3px; }
+  .tile { padding: 2px 4px 3px; min-height: 52px; border-left-width: 4px; }
+  .tile .l1 { font-size: 10px; gap: 3px; }
+  .tile .kind { font-size: 9px; padding: 0 3px; }
+  .tile .nm { font-size: 11.5px; }
+  .tile .ttl, .tile .ex { display: none; }
+  .tile .ent { font-size: 10px; }
+  .badge { font-size: 9px; padding: 0 3px; }
+  .att { font-size: 10px; }
+  .hand { gap: 4px; }
+  .hand .tile { width: calc((100% - 8px) / 3); }
+  .cards .tile { width: calc((100% - 12px) / 3); }
+  .dirs .slot { min-height: 40px; } .dirs .tile { min-height: 36px; }
+  .back { width: 30px; height: 40px; }
+  #strip { --tk: 9px; grid-template-columns: 1fr; padding: 5px; }
+  #strip .mid { flex-direction: row; flex-wrap: wrap; border-left: 0; border-top: 1px solid #39435a; padding: 4px 0 0; min-width: 0; gap: 10px; }
+  .prow { flex-wrap: wrap; gap: 4px; padding: 3px 4px; }
+  .pn { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .g { padding: 2px 4px 3px; }
+  .gl b { font-size: 15px; }
+  .cnts .c b { font-size: 15px; }
+  .turnno { font-size: 18px; }
+  #side { display: block; }
+  #ask { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-height: 46vh; border-radius: 12px 12px 0 0; border-width: 2px 0 0; border-color: var(--hot);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, .55); padding: 4px 10px 10px; }
+  #ask.mini { max-height: 5.4em; overflow: hidden; }
+  #ask .grab { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 2px; cursor: pointer; }
+  #ask .prompt { font-size: 14px; }
+  .opts button { padding: 6px 9px; }
+  .arow { grid-template-columns: 96px 1fr; }
+  #info { display: none; position: fixed; left: 3vw; right: 3vw; top: 7vh; max-height: 80vh; z-index: 25; border: 1px solid #56617a; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+  #info.open { display: block; }
+  #info .x { float: right; }
+  #logbox { height: 60vh; margin-top: 8px; }
+  #over { position: fixed; z-index: 20; padding: 8px; }
+  #dlg { width: 96vw; padding: 12px; max-height: 92vh; }
+  #veil { padding-top: 2vh; }
+  .form { grid-template-columns: 1fr; gap: 4px; }
+  .concept { grid-column: auto; }
+  #menu { max-width: 92vw; }
+  #menu button { padding: 9px 10px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>神椿TCG BeMaster(v1.00) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
+    <button id="bNew">新しい対局</button>
+    <button id="bLoad">記録を開く</button>
+    <button id="bUndo" title="自分で決めた、ひとつ前の決定に戻る">一手戻す</button>
+    <label><input type="checkbox" id="cHide"> 相手の手札を隠す</label>
+    <label>下に表示する側
+      <select id="sView">
+        <option value="decider">決定中のプレイヤー</option>
+        <option value="turn">ターンプレイヤー</option>
+        <option value="p0">P0 に固定</option>
+        <option value="p1">P1 に固定</option>
+      </select>
+    </label>
+    <span class="sp"></span>
+    <span id="file"></span>
+  </div>
+  <div id="main">
+    <div id="boardwrap"><div id="board"></div><div id="over"></div></div>
+    <div id="side">
+      <div class="box" id="ask"></div>
+      <div class="box" id="info"></div>
+      <div class="box" id="logbox">
+        <div id="tabs"><button data-t="log" class="on">エンジンログ</button><button data-t="hist">操作ログ</button></div>
+        <div id="pane"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="veil"><div id="dlg"></div></div>
+<div id="menu"></div>
+<script src="config.js?v=d74b5d3e40f7"></script>
+<script src="web.js?v=d74b5d3e40f7"></script>
+<script>
+'use strict';
+const TOKEN = '';
+const POS = ['①', '②', '③', '④', '⑤'];
+const MANA = {a: 'α', b: 'β', o: 'Ω'};
+const KIND = {A: 'Artist', S: 'Song', M: 'Magic', D: 'Direction'};
+const COLN = {R: '赤', U: '青', Y: '黄', W: '白', K: '黒', ALL: 'ALL'};
+const REASON = {VOL: '目標VOLに到達', LO: '山札切れ（LO）', timeout: 'ターン数の上限'};
+let S = null, CARDS = {}, INIT = null, picks = [], assignPick = {}, tab = 'log', logSeen = 0, polling = false, lastBottom = 0;
+let SEL = null;                 // the card in the card panel: {code, uid (an Artist on a stage) or null}
+let overTrash = null;           // the player whose trash is open over the board, or null
+let diceSeen = -1;
+const prefs = Object.assign({hide: false, view: 'decider'}, JSON.parse(localStorage.getItem('bemaster') || localStorage.getItem('handplay') || '{}'));
+const $ = id => document.getElementById(id);
+const isPhone = () => matchMedia('(max-width: 900px)').matches;      // the narrow layout (the CSS at the end of the style)
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'title') e.title = v; else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+async function api(path, body) {
+  if (window.BM_LOCAL) return BM_LOCAL.api(path, body);          // the browser version (web/web.js): Python runs in this page
+  let r, d = null;
+  try {
+    r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'X-Handplay-Token': TOKEN, 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+    d = await r.json();
+  } catch (e) { return {error: 'プログラムから応答がありません（BeMaster のウィンドウは開いていますか？ 閉じた場合は、起動し直してこのページを開き直してください）'}; }
+  if (!r.ok && !d.error) d.error = '要求に失敗しました ' + r.status;
+  return d;
+}
+function take(d) {
+  if (!d) return;
+  if (d.error && !d.status) { alert(d.error); return; }
+  if (d.cards) Object.assign(CARDS, d.cards);
+  if (!S || S.id !== d.id) { logSeen = 0; }
+  S = d; picks = []; assignPick = {};
+  render();
+  if (S.status === 'busy') poll();
+}
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    while (S && S.status === 'busy') {
+      const d = await api('/api/state?wait=1&ver=' + S.ver);
+      if (d.error && !d.status) { await new Promise(r => setTimeout(r, 1500)); continue; }
+      if (d.cards) Object.assign(CARDS, d.cards);
+      S = d; picks = []; assignPick = {}; render();
+    }
+  } finally { polling = false; }
+}
+function info(code) { return CARDS[code] || {code, name: code, kind: '?', cols: [], text: [], effects: [], faq: []}; }
+function shortName(n) { const i = n.lastIndexOf('】'); return i >= 0 ? n.slice(i + 1) : n; }
+function titleOf(n) { const i = n.lastIndexOf('】'); return i >= 0 ? n.slice(0, i + 1) : ''; }
+const fix = s => String(s == null ? '' : s).replace(/[({](?:alpha|beta|omega|vol)[)}]/gi, '');     // the card data write α{alpha}, VOL{vol}
+function cardText(code) {
+  const c = info(code);
+  return fix((c.text || []).concat((c.effects || []).map(e => (e.title ? e.title + ' ' : '') + e.text)).join('\n'));
+}
+
+// ---------------------------------------------------------------- tiles
+function tile(code, extra) {
+  const c = info(code), col = (c.cols || [])[0];
+  const t = h('div', {class: 'tile k' + c.kind + (col ? ' c' + col : ''), 'data-code': code},
+    h('div', {class: 'l1'}, h('span', {class: 'kind ' + c.kind}, c.kind), h('span', null, code),
+      (c.cols || []).map(x => h('span', {class: 'dot', style: 'background:var(--' + x + ')', title: COLN[x] || x})),
+      c.kind === 'M' || c.kind === 'D' ? h('span', null, c.type || '') : null),
+    h('div', {class: 'nm'}, shortName(c.name)),
+    titleOf(c.name) ? h('div', {class: 'ttl'}, titleOf(c.name)) : null,
+    bonusEl(c),
+    extra && extra.ex ? h('div', {class: 'ex'}, cardText(code).replace(/\s+/g, ' ')) : null);
+  return t;
+}
+// 登場時効果 of an Artist: a small dot per magic power it makes (red α, blue β, purple Ω); VOL as text
+function bonusEl(c) {
+  if (!c.bonus) return null;
+  const k = c.bonus[0], n = c.bonus[1];
+  if (k === 'vol') return h('div', {class: 'ent', title: '登場時効果：VOL＋' + n}, '登場時 VOL＋' + n);
+  return h('div', {class: 'ent', title: '登場時効果：魔力' + (MANA[k] || k) + '＋' + n}, '登場時 ', h('span', {class: 'mdot ' + k}), (MANA[k] || k) + '＋' + n);
+}
+// the hand as it is shown: Artist, Song, Magic, Direction; the same cards next to each other
+const KORD = {A: 0, S: 1, M: 2, D: 3};
+function sortHand(codes) {
+  const rank = c => { const k = KORD[info(c).kind]; return k == null ? 9 : k; };
+  return codes.map((c, i) => [c, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[0].localeCompare(y[0], 'en', {numeric: true}) || x[1] - y[1]).map(x => x[0]);
+}
+function optsWhere(f) { return S && S.q ? S.q.options.filter(o => o.ref && f(o.ref, o)) : []; }
+// A click on a card: the card panel shows the card (its text and the official Q&A), and a small menu lists what can be done with it
+// now, if anything.  Cards of a question with several picks are picked / unpicked at once (nothing is sent before 決定).
+function clickTile(ev, code, opts, uid) {
+  ev.stopPropagation();
+  if (code) selectCard(code, uid);
+  const q = S && S.q;
+  if (q && q.multi && opts.length) { hideMenu(); togglePick(opts[0].key); return; }
+  if (!code && q && !q.multi && q.kind !== 'choose_action' && opts.length === 1) { hideMenu(); answer(opts[0].key); return; }   // an empty place
+  if (opts.length) showMenu(ev, code, opts); else { hideMenu(); if (code && isPhone()) openInfo(); }
+}
+// narrow screens: the card panel lies over the page, opened by a tap on a card (or from the small menu) and closed by its button
+function openInfo() { $('info').classList.add('open'); }
+function closeInfo() { $('info').classList.remove('open'); }
+function showMenu(ev, code, opts) {
+  const m = $('menu');
+  m.replaceChildren();
+  if (code) m.append(h('div', {class: 'hd'}, code + ' ' + info(code).name));
+  m.append(h('div', {class: 'hd'}, 'できること'));
+  for (const o of opts) m.append(h('button', {onclick: () => { hideMenu(); S.q.multi ? togglePick(o.key) : answer(o.key); }}, o.label));
+  if (code && isPhone()) m.append(h('button', {onclick: () => { hideMenu(); openInfo(); }}, 'カードの説明を見る'));
+  m.classList.add('on');
+  const w = m.offsetWidth, hh = m.offsetHeight;
+  m.style.left = Math.max(6, Math.min(ev.clientX, innerWidth - w - 8)) + 'px';
+  m.style.top = Math.max(6, Math.min(ev.clientY, innerHeight - hh - 8)) + 'px';
+}
+function hideMenu() { $('menu').classList.remove('on'); }
+document.addEventListener('click', hideMenu);
+function mark(el, opts) {
+  if (opts.length) el.classList.add('can');
+  const i = opts.findIndex(o => picks.includes(o.key));
+  if (i >= 0) { el.classList.add('picked'); if (S.q.ordered) el.append(h('span', {class: 'ord'}, picks.indexOf(opts[i].key) + 1)); }
+}
+
+// ---------------------------------------------------------------- the card panel
+function findArt(uid) {
+  if (!S || !S.board || uid == null) return null;
+  for (const pl of S.board.players) for (let i = 0; i < pl.stage.length; i++) if (pl.stage[i] && pl.stage[i].uid === uid) return {a: pl.stage[i], p: pl.idx, i};
+  return null;
+}
+function selectCard(code, uid) {
+  SEL = {code, uid: uid == null ? null : uid};
+  markSel(); renderInfo();
+  const need = [code];
+  const f = findArt(SEL.uid);
+  if (f) for (const e of [f.a.equip, f.a.equip2].concat(f.a.songs)) if (e) need.push(e);
+  const miss = need.filter(c => !CARDS[c]);
+  if (miss.length) api('/api/cards?codes=' + encodeURIComponent(miss.join(','))).then(d => { if (d && !d.error) { Object.assign(CARDS, d); renderInfo(); } });
+}
+function markSel() {
+  document.querySelectorAll('.tile.sel').forEach(e => e.classList.remove('sel'));
+  if (!SEL) return;
+  document.querySelectorAll('.tile').forEach(e => {
+    if (e.dataset.code === SEL.code && (SEL.uid == null ? e.dataset.uid == null : e.dataset.uid === String(SEL.uid))) e.classList.add('sel');
+  });
+}
+function cardBody(c) {
+  return [h('div', {class: 'chips'}, h('span', {class: 'chip k' + c.kind}, KIND[c.kind] || c.kind), c.type ? h('span', {class: 'chip'}, 'タイプ：' + c.type) : null,
+      c.link ? h('span', {class: 'chip'}, 'リンクタグ：' + c.link) : null,
+      c.bonus ? h('span', {class: 'chip'}, '登場時 ', c.bonus[0] === 'vol' ? 'VOL' : [h('span', {class: 'mdot ' + c.bonus[0]}), '魔力' + MANA[c.bonus[0]]], '＋' + c.bonus[1]) : null),
+    (c.text || []).map(t => h('div', {class: 'txt'}, fix(t))),
+    (c.effects || []).map(e => h('div', {class: 'txt'}, fix((e.title ? '【' + e.title + '】\n' : '') + e.text)))];
+}
+function faqBlock(c, open) {
+  const n = (c.faq || []).length;
+  return h('details', open ? {open: ''} : null, h('summary', null, '公式Q&A（' + n + '）'),
+    n ? c.faq.map(f => h('div', {class: 'qa'}, h('div', {class: 'q'}, 'Q' + f.id + '　' + fix(f.q)), h('div', null, 'A　' + fix(f.a)), h('div', {class: 'muted'}, f.date || '')))
+      : h('div', {class: 'muted'}, 'このカードの公式Q&Aはありません。'));
+}
+function renderInfo() {
+  const el = $('info'), y = el.dataset.key === (SEL ? SEL.code + '/' + SEL.uid : '') ? el.scrollTop : 0;
+  el.dataset.key = SEL ? SEL.code + '/' + SEL.uid : '';
+  el.replaceChildren();
+  if (isPhone()) el.append(h('button', {class: 'x', onclick: closeInfo}, '閉じる'));
+  if (!SEL) { el.append(h('div', {class: 'muted'}, 'カードをクリックすると、ここにそのカードの説明と公式Q&Aが出ます。ステージのArtistをクリックすると、装備しているカードの説明も一緒に出ます。')); return; }
+  const c = info(SEL.code), f = findArt(SEL.uid);
+  el.append(h('h2', null, SEL.code + '　' + c.name));
+  if (f) el.append(h('div', {class: 'where'}, 'P' + f.p + ' ' + S.decks[f.p].id + ' のステージ ' + POS[f.i] + (f.i === 2 ? '（センター）' : '') + '　' + (f.a.active ? 'Active' : 'Standby')));
+  el.append(...cardBody(c).flat(Infinity).filter(Boolean));
+  if (f) {
+    for (const e of [f.a.equip, f.a.equip2]) {
+      if (!e) continue;
+      const ec = info(e);
+      el.append(h('div', {class: 'eqh'}, '装備しているカード　', h('b', null, e + '　' + ec.name)), ...cardBody(ec).flat(Infinity).filter(Boolean), faqBlock(ec, false));
+    }
+    if (f.a.songs.length) el.append(h('div', {class: 'sgh'}, '使用したSong：', f.a.songs.map(sg => h('span', {class: 'sg', title: 'クリックでこのSongの説明',
+      onclick: () => selectCard(sg, null)}, '♪' + sg + ' ' + shortName(info(sg).name) + (f.a.psongs.includes(sg) ? '（相手のターン終了まで残る）' : '')))));
+  }
+  el.append(faqBlock(c, true));
+  el.scrollTop = y;
+}
+
+// ---------------------------------------------------------------- the strip in the middle
+function dieSvg(n) {
+  const P = {1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]], 5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]],
+    6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]]};
+  const body = P[n] ? P[n].map(p => '<circle cx="' + p[0] * 11 + '" cy="' + p[1] * 11 + '" r="4"/>').join('')
+    : '<text x="22" y="30" text-anchor="middle" font-size="22" font-weight="700">' + (n == null ? '–' : Number(n)) + '</text>';
+  return '<svg viewBox="0 0 44 44" width="46" height="46"><rect x="2" y="2" width="40" height="40" rx="8" class="face"/><g class="pips">' + body + '</g></svg>';
+}
+function tokens(n, cap, cls) {
+  const box = h('div', {class: 'tk ' + cls});
+  for (let i = 0; i < Math.max(cap, n); i++) box.append(h('i', {class: i < n ? 'on' : ''}));
+  return box;
+}
+function playerRow(pl) {
+  const me = pl.idx, deck = S.decks[me], b = S.board, q = S.q;
+  const cap = pl.cap || {a: 5, b: 5, o: 5}, ncap = pl.noise_cap == null ? 5 : pl.noise_cap;
+  const lim = pl.limited === false ? 'none' : pl.limited_used ? 'used' : 'on';
+  const trashOpts = optsWhere(r => r.t === 'trash' && r.p === me).length;
+  return h('div', {class: 'prow p' + me + (q && q.p === me ? ' deciding' : '')},
+    h('div', {class: 'pn'},
+      h('div', {class: 'l1', title: 'P' + me + ' ' + deck.id + '　' + (deck.title || '')}, h('span', {class: 'who'}, 'P' + me + ' ' + deck.id), h('span', {class: 'ttl2'}, deck.title || '')),
+      h('div', {class: 'tags'}, h('span', {class: 'tg'}, S.control[me] === 'ai' ? 'デッキAI' : '自分'),
+        b.cur === me && S.status !== 'over' ? h('span', {class: 'tg turn'}, 'ターン中') : null, b.first === me ? h('span', {class: 'tg'}, '先攻') : null,
+        q && q.p === me ? h('span', {class: 'tg ask'}, '決定中') : null),
+      h('div', {class: 'tt', title: 'このターンにしたこと：Artistの登場 ' + (pl.played_artist ? '済' : 'まだ') + '、使用したSong ' + pl.songs_this_turn + '、使用したMagic ' + pl.magic_this_turn},
+        'Artist ', h('span', {class: pl.played_artist ? 'yes' : ''}, pl.played_artist ? '登場済' : '未'), '・Song ' + pl.songs_this_turn + '・Magic ' + pl.magic_this_turn)),
+    h('div', {class: 'g vol', title: 'VOL ' + pl.vol + ' / ' + pl.target + '（' + pl.target + ' で勝ち）'}, h('div', {class: 'gl'}, 'VOL', h('b', null, pl.vol), h('small', null, '/ ' + pl.target)), tokens(pl.vol, pl.target, 'coins')),
+    ['a', 'b', 'o'].map(m => h('div', {class: 'g ' + m, title: '魔力' + MANA[m] + ' ' + pl.mana[m] + '（上限 ' + cap[m] + '）'},
+      h('div', {class: 'gl'}, h('span', null, '魔力' + MANA[m]), h('b', null, pl.mana[m])), tokens(pl.mana[m], cap[m], 'mana'))),
+    h('div', {class: 'g nzg' + (pl.noise_n ? ' has' : ''), title: 'VOLノイズ ' + pl.noise_n + ' 枚（上限 ' + ncap + '。裏向きで、枚数だけ分かります）'},
+      h('div', {class: 'gl'}, 'ノイズ', h('b', null, pl.noise_n)), tokens(pl.noise_n, ncap, 'nz')),
+    h('div', {class: 'g lim ' + lim, title: lim === 'none' ? 'このデッキに LIMITED カードはありません' : lim === 'used' ? 'LIMITED カードはこの対局でもう使いました（対戦中に1回だけ）' : 'LIMITED カードはまだ使っていません（対戦中に1回だけ使えます）'},
+      h('div', {class: 'limb'}, 'LIMITED'), h('div', {class: 'gl'}, lim === 'none' ? 'なし' : lim === 'used' ? '使用済' : '未使用')),
+    h('div', {class: 'g cnts'},
+      h('div', {class: 'c', title: '山札の枚数'}, h('div', {class: 'gl'}, '山札'), h('b', null, pl.deck_n)),
+      h('div', {class: 'c', title: '手札の枚数'}, h('div', {class: 'gl'}, '手札'), h('b', null, pl.hand_n)),
+      h('div', {class: 'c click', title: 'クリックでトラッシュの中身を見る', onclick: ev => { ev.stopPropagation(); showTrash(me); }},
+        h('div', {class: 'gl'}, 'トラッシュ', trashOpts ? h('span', {class: 'star'}, '★') : null), h('b', null, pl.trash.length))));
+}
+function renderStrip(top, bot) {
+  const b = S.board, d = b.dice;
+  const die = h('span', {class: 'die' + (d ? '' : ' none')});
+  die.innerHTML = dieSvg(d ? d.n : null);
+  if (d && b.dice_n !== diceSeen) die.classList.add('pop');
+  diceSeen = b.dice_n || 0;
+  return h('div', {id: 'strip'},
+    h('div', {class: 'rows'}, playerRow(b.players[top]), playerRow(b.players[bot])),
+    h('div', {class: 'mid', title: '上と下で同じ列にある場所が向かい合わせです'},
+      h('div', {class: 'turnno'}, 'T' + b.turn),
+      h('div', {class: 'turnwho'}, S.status === 'over' ? '対局終了' : 'P' + b.cur + ' ' + S.decks[b.cur].id + ' のターン'),
+      h('div', {class: 'dicebox', title: d ? '最後に振ったサイコロ（ダイス）の目：' + d.n + '（P' + d.p + ' ' + S.decks[d.p].id + '、T' + d.t + '。この対局で ' + b.dice_n + ' 回目）' : 'この対局ではまだサイコロ（ダイス）を振っていません'},
+        die, h('div', {class: 'dl'}, 'ダイス', h('br'), d ? [h('b', null, d.n), '　P' + d.p + ' T' + d.t] : 'まだ')),
+      h('div', {class: 'seed', title: '乱数の種。同じ数字で始めると、同じ配り方になります'}, '乱数の種 ' + S.seed)));
+}
+
+// ---------------------------------------------------------------- board
+function renderSide(pl, bottom, showHand) {
+  const q = S.q, me = pl.idx, deck = S.decks[me];
+  // stage
+  const stage = h('div', {class: 'row'});
+  pl.stage.forEach((a, i) => {
+    const s = h('div', {class: 'slot' + (i === 2 ? ' center' : '')}, h('span', {class: 'pos'}, POS[i] + (i === 2 ? ' センター' : '')));
+    if (a) {
+      const opts = optsWhere(r => r.uid === a.uid && (r.t === 'art' || r.act === 'equip')).concat(optsWhere(r => r.act === 'play' && r.p === me && r.slot === i && r.mode === 'replace'));
+      const t = tile(a.code);
+      t.dataset.uid = a.uid;
+      t.classList.add('art'); if (!a.active) t.classList.add('standby');
+      t.querySelector('.l1').append(h('span', {class: 'badge ' + (a.active ? 'act' : 'sb')}, a.active ? 'Active' : (a.songs.length ? 'Song使用' : 'Standby')));
+      const att = h('div', {class: 'att'});
+      for (const sg of a.songs) att.append(h('span', {class: a.psongs.includes(sg) ? 'ps' : '', title: info(sg).name + (a.psongs.includes(sg) ? '（相手のターン終了まで残る）' : ''), onclick: ev => { ev.stopPropagation(); hideMenu(); selectCard(sg, null); }}, '♪' + sg + ' ' + shortName(info(sg).name)));
+      for (const e of [a.equip, a.equip2]) if (e) att.append(h('span', {class: 'eq', title: '装備：' + e + ' ' + info(e).name, onclick: ev => { ev.stopPropagation(); hideMenu(); selectCard(e, null); }}, '装備 ' + e + ' ' + shortName(info(e).name)));
+      if (att.children.length) t.append(att);
+      t.addEventListener('click', ev => clickTile(ev, a.code, opts, a.uid));
+      mark(t, opts);
+      s.append(t);
+    } else {
+      const opts = optsWhere(r => r.p === me && r.slot === i && (r.act === 'play' || r.act === 'evolve') && r.mode !== 'replace').concat(optsWhere(r => r.t === 'slot' && r.p === me && r.i === i));
+      if (opts.length) { s.classList.add('can'); s.addEventListener('click', ev => clickTile(ev, null, opts)); }
+    }
+    stage.append(s);
+  });
+  // directions
+  const dirs = h('div', {class: 'row dirs'});
+  for (let i = 0; i < Math.max(5, pl.dirs.length); i++) {
+    const d = pl.dirs[i], s = h('div', {class: 'slot'});
+    if (d) {
+      const opts = optsWhere(r => r.t === 'dir' && r.uid === d.uid);
+      const t = tile(d.code);
+      if (d.used) { t.classList.add('used'); t.querySelector('.l1').append(h('span', {class: 'badge sb'}, 'このターン使用済')); }
+      t.addEventListener('click', ev => clickTile(ev, d.code, opts));
+      mark(t, opts);
+      s.append(t);
+    }
+    dirs.append(s);
+  }
+  // hand
+  const hand = h('div', {class: 'hand'});
+  if (showHand && pl.hand) {
+    sortHand(pl.hand).forEach(code => {
+      const opts = optsWhere((r, o) => r.p === me && r.code === code && (r.t === 'hand' || r.act === 'sing'));
+      const t = tile(code, {ex: bottom});
+      t.addEventListener('click', ev => clickTile(ev, code, opts));
+      mark(t, opts);
+      hand.append(t);
+    });
+    if (!pl.hand.length) hand.append(h('span', {class: 'busy'}, '（手札なし）'));
+  } else {
+    for (let i = 0; i < pl.hand_n; i++) hand.append(h('div', {class: 'back', title: '手札（非表示）'}));
+  }
+  const deciding = q && q.p === me;
+  const lab = (t, first) => h('div', {class: 'rowlabel'}, first ? [h('span', {class: 'who', title: deck.title || ''}, 'P' + me + ' ' + deck.id), '　'] : null, t);
+  const parts = bottom ? [lab('ステージ', true), stage, lab('Direction'), dirs, lab('手札（' + pl.hand_n + '）'), hand]
+                       : [lab('手札（' + pl.hand_n + '）', true), hand, lab('Direction'), dirs, lab('ステージ'), stage];
+  return h('div', {class: 'box side p' + me + (deciding ? ' deciding' : '')}, parts);
+}
+function bottomOf() {
+  const b = S.board, humans = S.control.map((c, i) => c === 'human' ? i : -1).filter(i => i >= 0);
+  if (prefs.view === 'p0') return 0;
+  if (prefs.view === 'p1') return 1;
+  if (humans.length === 1) return humans[0];
+  if (prefs.view === 'turn') return b.cur;
+  if (S.q) lastBottom = S.q.p;
+  return lastBottom;
+}
+function renderBoard() {
+  const el = $('board');
+  if (!S || !S.board) { el.replaceChildren(h('div', {class: 'box', style: 'padding:14px'}, S && S.status === 'busy' ? '対局を準備中…' : 'まだ対局がありません。「新しい対局」を押してください。')); return; }
+  const b = S.board, bot = bottomOf(), top = 1 - bot;
+  const viewer = S.q ? S.q.p : bot;
+  const show = i => !prefs.hide || i === viewer;
+  const y = el.scrollTop;
+  el.replaceChildren(renderSide(b.players[top], false, show(top)), renderStrip(top, bot), renderSide(b.players[bot], true, show(bot)));
+  el.scrollTop = y;
+}
+
+// ---------------------------------------------------------------- the question
+const GROUPS = [['play', 'Artistをステージに出す'], ['evolve', 'Artistをステージに出す（登場条件あり）'], ['sing', 'Songを使用する'], ['ability', '特殊能力'], ['equip_ab', '装備Magicの能力'],
+  ['trash_ab', 'トラッシュから使用する'], ['magic', 'Magicを使用する'], ['equip', '装備Magicを付ける'], ['place', 'Directionを設置する'], ['use', 'Directionを使用する']];
+const AUTO_TITLE = 'この決定はこのデッキ自身のAIが行います。記録には、自分で選んだものではないと残ります';
+function togglePick(key) {
+  const q = S.q, i = picks.indexOf(key);
+  if (i >= 0) picks.splice(i, 1); else if (picks.length < q.hi) picks.push(key); else if (q.hi === 1) picks = [key];
+  render();
+}
+async function answer(chosen, more) {
+  if (!S || !S.q) return;
+  const note = $('note') ? $('note').value : '';
+  const n = S.q.n;
+  logSeen = S.log.length;
+  S.q = null; S.status = 'busy'; renderAsk();
+  take(await api('/api/answer', {n, chosen, note, more: more || null}));
+}
+// One form for several decisions about the same looked-at cards (ルート・リ・オーダー: one to the Trash, one to the hand, the rest under the deck).
+// assignPick: index of the card -> id of the place; a card without one goes to the 'rest' place once the others are filled.
+function assignInfo(q) {
+  const A = q.assign, lim = A.slots.filter(s => !s.rest), rest = A.slots.find(s => s.rest) || null;
+  const idxOf = id => A.cards.map((c, i) => i).filter(i => assignPick[i] === id);
+  const full = lim.every(s => idxOf(s.id).length === s.n);
+  const ok = full && (rest !== null || A.cards.every((c, i) => assignPick[i]));
+  return {A, lim, rest, idxOf, full, ok, slotOf: i => assignPick[i] || (rest && full ? rest.id : null)};
+}
+function setAssign(i, id) {
+  const st = assignInfo(S.q), s = st.A.slots.find(x => x.id === id);
+  if (s.rest || assignPick[i] === id) delete assignPick[i];
+  else {
+    const have = st.idxOf(id);
+    if (have.length >= s.n) delete assignPick[have[0]];
+    assignPick[i] = id;
+  }
+  render();
+}
+function viewTile(code, ex) {          // a card that is only looked at: a click shows it in the card panel
+  const t = tile(code, ex ? {ex: true} : null);
+  t.addEventListener('click', ev => clickTile(ev, code, []));
+  return t;
+}
+function renderAssign(q) {
+  const st = assignInfo(q), box = h('div', {class: 'assign'});
+  box.append(h('div', {class: 'prompt'}, st.A.title));
+  st.A.cards.forEach((c, i) => {
+    const cur = st.slotOf(i);
+    box.append(h('div', {class: 'arow'}, viewTile(c.code, true), h('div', {class: 'aopts'},
+      st.A.slots.map(s => h('button', {class: cur === s.id ? 'picked' : '', onclick: () => setAssign(i, s.id)}, s.label)))));
+  });
+  const names = id => st.idxOf(id).map(i => st.A.cards[i].code).join('、') || '（まだ選んでいません）';
+  const left = st.A.cards.filter((c, i) => !assignPick[i]).map(c => c.code).join('、');
+  box.append(h('div', {class: 'busy'}, st.lim.map(s => s.label + '：' + names(s.id)).join('　｜　')
+    + (st.rest ? '　｜　' + st.rest.label + '：' + (st.full ? left : '（残り）') : '')));
+  return box;
+}
+function winText(r) {
+  return (r.winner === 0 || r.winner === 1 ? 'P' + r.winner + ' ' + S.decks[r.winner].id + ' の勝ち' : '引き分け') + '（' + (REASON[r.reason] || r.reason) + '）、全 ' + r.turns + ' ターン、VOL ' + r.vol[0] + ' : ' + r.vol[1];
+}
+function renderAsk() {
+  const el = $('ask');
+  const oldNote = $('note'), keepNote = oldNote && S && S.q && oldNote.dataset.n === String(S.q.n) ? oldNote.value : '';
+  const y = el.dataset.n === String(S && S.q ? S.q.n : '') ? el.scrollTop : 0;
+  el.dataset.n = String(S && S.q ? S.q.n : '');
+  el.replaceChildren();
+  if (isPhone()) el.append(h('div', {class: 'grab', onclick: () => { el.classList.toggle('mini'); renderAsk(); }},
+    el.classList.contains('mini') ? '▲ 決定の欄を大きくする' : '▼ 決定の欄を小さくして盤面を見る'));
+  if (!S) { el.append(h('div', {class: 'busy'}, 'まだ対局がありません。')); return; }
+  if (S.error) el.append(h('div', {class: 'err'}, S.error));
+  if (S.warnings && S.warnings.length) el.append(h('div', {class: 'err'}, '注意：\n' + S.warnings.map(w => '・' + w).join('\n')));
+  if (S.mismatch) el.append(h('div', {class: 'err'}, 'この対局を再現したとき、デッキAIの決定が記録と ' + S.mismatch + ' 件違いましたが、記録のとおりに進めました（デッキによっては、AIの選択がプログラムの起動ごとに少し変わります。記録そのものに問題はありません）。'));
+  if (S.status === 'over' && S.result) {
+    el.append(h('div', {class: 'over'}, winText(S.result)),
+      h('div', null, '記録は保存しました。「一手戻す」を押すか、「操作ログ」で戻りたいところを選ぶと、そこから打ち直せます（新しいファイルに保存され、この対局の記録は書き換えません）。'));
+    return;
+  }
+  if (S.status === 'busy') { el.append(h('div', {class: 'busy'}, 'デッキAIが考えています（または対局を再現しています）…')); return; }
+  const q = S.q;
+  if (!q) return;
+  el.append(h('div', null, h('span', {class: 'decider p' + q.p}, 'P' + q.p + ' ' + S.decks[q.p].id + ' が決める'), ' ', h('span', {class: 'busy'}, q.n + ' 件目')));
+  el.append(h('div', {class: 'prompt'}, q.prompt));
+  if (q.cause) el.append(h('div', {class: 'cards'}, viewTile(q.cause, false), h('div', {class: 'causetext'}, cardText(q.cause))));
+  // the cards an effect shows: always when they are not the options themselves; for a looked-at pile also when the option
+  // tiles do not show all of it (two copies of one card are one option; some of the cards may not be allowed as a choice)
+  const optCodes = q.options.filter(o => o.ref && o.ref.t === 'card').map(o => o.ref.code);
+  const shown = q.shown || [], notAll = shown.length !== optCodes.length || shown.some(c => !optCodes.includes(c));
+  if (shown.length && !q.assign && (!optCodes.length || (q.look && notAll))) {
+    el.append(h('div', {class: 'busy'}, optCodes.length ? 'この効果で見えているカード（全 ' + shown.length + ' 枚。選べるものは下に並んでいます）：' : 'この効果で見えているカード：'),
+      h('div', {class: 'cards'}, shown.map(c => viewTile(c, false))));
+  }
+  const ta = h('textarea', {id: 'note', 'data-n': q.n, placeholder: 'なぜこう打つ？（任意。この決定と一緒に記録に残ります。先に書いてから選択肢を押してください）'});
+  ta.value = keepNote;
+  el.append(ta);
+  if (q.assign) {
+    const st = assignInfo(q), bar = h('div', {class: 'bar'});
+    el.append(renderAssign(q));
+    bar.append(h('button', {class: 'primary', disabled: !st.ok, onclick: () => {
+      const keyOf = id => st.A.cards[st.idxOf(id)[0]].key, more = {};
+      st.lim.slice(1).forEach(s => { more[s.id] = keyOf(s.id); });
+      answer(keyOf(st.lim[0].id), Object.keys(more).length ? more : null);
+    }}, '決定'));
+    if (Object.keys(assignPick).length) bar.append(h('button', {onclick: () => { assignPick = {}; render(); }}, '選び直す'));
+    if (q.can_auto) bar.append(h('button', {title: AUTO_TITLE, onclick: () => answer('__auto__')}, 'この決定をデッキAIに任せる'));
+    el.append(bar);
+    el.scrollTop = y;
+    return;
+  }
+  const box = h('div', {class: 'opts'});
+  const btn = o => h('button', {class: picks.includes(o.key) ? 'picked' : '', onclick: () => q.multi ? togglePick(o.key) : answer(o.key)},
+    (q.multi && q.ordered && picks.includes(o.key) ? '(' + (picks.indexOf(o.key) + 1) + ') ' : '') + o.label);
+  if (q.kind === 'choose_action') {
+    for (const [k, name] of GROUPS) {
+      const os = q.options.filter(o => o.ref && o.ref.act === k);
+      if (os.length) { box.append(h('div', {class: 'grp'}, name)); os.forEach(o => box.append(btn(o))); }
+    }
+    const end = q.options.find(o => o.key === 'end');
+    if (end) box.append(h('div', {class: 'grp'}, ''), h('button', {class: 'primary', onclick: () => answer('end')}, 'ターン終了'));
+  } else if (q.options.some(o => o.ref && o.ref.t === 'card')) {
+    const cards = h('div', {class: 'cards'});
+    for (const o of q.options) {
+      if (o.ref && o.ref.t === 'card') {
+        const t = tile(o.ref.code, {ex: true});
+        if (picks.includes(o.key)) { t.classList.add('picked'); if (q.ordered) t.append(h('span', {class: 'ord'}, picks.indexOf(o.key) + 1)); }
+        t.addEventListener('click', ev => clickTile(ev, o.ref.code, [{key: o.key, label: 'このカードを選ぶ'}]));
+        cards.append(t);
+      }
+    }
+    box.append(cards);
+    q.options.filter(o => !(o.ref && o.ref.t === 'card')).forEach(o => box.append(btn(o)));
+  } else q.options.forEach(o => box.append(btn(o)));
+  el.append(box);
+  const acts = h('div', {class: 'bar'});
+  if (q.multi) {
+    const okn = picks.length >= q.lo && picks.length <= q.hi;
+    acts.append(h('button', {class: 'primary', disabled: !okn, onclick: () => answer(picks.slice())}, '決定（選択 ' + picks.length + '、必要 ' + (q.lo === q.hi ? q.lo : q.lo + '〜' + q.hi) + '）'));
+    if (picks.length) acts.append(h('button', {onclick: () => { picks = []; render(); }}, '選び直す'));
+  }
+  if (q.can_auto) acts.append(h('button', {title: AUTO_TITLE, onclick: () => answer('__auto__')}, 'この決定をデッキAIに任せる'));
+  el.append(acts);
+  el.scrollTop = y;
+}
+
+// ---------------------------------------------------------------- the engine's log (kept in English in the record) in Japanese
+const SRC = {song: 'Song', magic: 'Magic', ability: '能力', direction: 'Direction'};
+const posJa = s => { const m = /(\d)\D*$/.exec(String(s)); return m && POS[+m[1]] ? POS[+m[1]] : s; };
+const manaJa = s => { const m = /'a': (\d+), 'b': (\d+), 'o': (\d+)/.exec(s); return m ? 'α' + m[1] + ' β' + m[2] + ' Ω' + m[3] : s; };
+const LOGS = [
+  [/^--- (\S+) turn (\d+): hand (\d+) deck (\d+) mana (\{.*\}) vol (-?\d+) noise (\d+)$/, m => '--- ' + m[1] + ' の ' + m[2] + ' ターン目：手札 ' + m[3] + '　山札 ' + m[4] + '　魔力 ' + manaJa(m[5]) + '　VOL ' + m[6] + '　ノイズ ' + m[7]],
+  [/^mulligans (\d+)\/(\d+); first=(\S+)$/, m => 'マリガン ' + m[1] + ' 回／' + m[2] + ' 回、先攻 ' + m[3]],
+  [/^(\S+) \+(\d+) VOL \((.*)\) -> (-?\d+)$/, m => m[1] + '：VOL ＋' + m[2] + (m[3] ? '（' + m[3] + '）' : '') + ' → ' + m[4]],
+  [/^(\S+) VOL blocked by noise \((.*)\)$/, m => m[1] + '：獲得するはずのVOLは、VOLノイズを引くことで消えた' + (m[2] ? '（' + m[2] + '）' : '')],
+  [/^(\S+) gets (\d+) noise \((\d+)\)$/, m => m[1] + '：VOLノイズ ＋' + m[2] + '（合計 ' + m[3] + '）'],
+  [/^(\S+) loses direction (.+)$/, m => m[1] + '：Direction ' + m[2] + ' を失う'],
+  [/^(\S+) loses (.+) from hand$/, m => m[1] + '：手札から ' + m[2] + ' を失う'],
+  [/^(\S+) (.+) is trashed instead of (\S+) -> Standby$/, m => m[1] + '：' + m[3] + ' の代わりに ' + m[2] + ' をトラッシュ → Standby状態'],
+  [/^(\S+) (.+) is trashed instead of (\S+)$/, m => m[1] + '：' + m[3] + ' の代わりに ' + m[2] + ' をトラッシュ'],
+  [/^(\S+) (\S+) keeps one equip: (.+) is trashed$/, m => m[1] + '：' + m[2] + ' は装備を1枚だけ残す：' + m[3] + ' をトラッシュ'],
+  [/^(\S+) does not place (.+): it is trashed \((.*)\)$/, m => m[1] + '：' + m[2] + ' は設置されず、トラッシュされる（' + m[3] + '）'],
+  [/^(\S+) (\S+) -> Standby \((.*)\)$/, m => m[1] + '：' + m[2] + ' がStandby状態になる（' + (SRC[m[3]] || m[3]) + '）'],
+  [/^(\S+) has no deck -> loses \(LO\)$/, m => m[1] + '：山札がない → 敗北（LO）'],
+  [/^(\S+) uses (.+) from trash$/, m => m[1] + '：トラッシュから ' + m[2] + ' を使用'],
+  [/^(\S+) uses equip (.+) on (\S+)$/, m => m[1] + '：' + m[3] + ' の装備Magic ' + m[2] + ' の能力を使用'],
+  [/^(\S+) plays (.+) at (.+)$/, m => m[1] + '：' + m[2] + ' を ' + posJa(m[3]) + ' に出す'],
+  [/^(\S+) evolves into (.+) at (.+)$/, m => m[1] + '：' + m[2] + ' を ' + posJa(m[3]) + ' に出す（登場条件を満たして）'],
+  [/^(\S+) (.+) answers (.+): (.*)$/, m => m[1] + '：' + m[2] + ' で ' + m[3] + ' に対応 → ' + m[4]],
+  [/^(\S+) (\S+)@(\S+) sings (.+)$/, m => m[1] + '：' + m[2] + '（' + (m[3] === 'C' ? 'センター' : posJa(m[3])) + '）で ' + m[4] + ' を使用'],
+  [/^(\S+) (.+) uses ability$/, m => m[1] + '：' + m[2] + ' の特殊能力を使用'],
+  [/^(\S+) casts (.+)$/, m => m[1] + '：Magic ' + m[2] + ' を使用'],
+  [/^(\S+) equips (.+) to (\S+)$/, m => m[1] + '：' + m[2] + ' を ' + m[3] + ' に付ける'],
+  [/^(\S+) places (.+)$/, m => m[1] + '：Direction ' + m[2] + ' を設置'],
+  [/^(\S+) uses (.+)$/, m => m[1] + '：Direction ' + m[2] + ' を使用'],
+  [/^(\S+) (\S+) returned to deck(?: \((.*)\))?$/, m => m[1] + '：' + m[2] + ' が山札に戻る' + (m[3] ? '（' + m[3] + '）' : '')],
+  [/^(\S+) (\S+) (?:put )?to deck bottom \((.*)\)$/, m => m[1] + '：' + m[2] + ' が山札の下に置かれる（' + m[3] + '）'],
+  [/^(\S+) 再見 CHINO: extra turn!$/, m => m[1] + '：再見 CHINO：追加ターン！'],
+  [/^(\S+) (\S+): extra turn$/, m => m[1] + '：' + m[2] + '：追加ターン'],
+  [/^(\S+) shows (.+) \((.*)\)$/, m => m[1] + '：' + m[2] + ' を公開（' + m[3] + '）'],
+  [/^(\S+) rolls (-?\d+) \((.*)\)$/, m => m[1] + '：サイコロの目 ' + m[2] + '（' + m[3] + '）'],
+];
+function logJa(line) {
+  const m0 = /^(T\d+ )(.*)$/.exec(line), head = m0 ? m0[1] : '', body = m0 ? m0[2] : line;
+  for (const [re, f] of LOGS) { const m = re.exec(body); if (m) return head + f(m); }
+  return line;
+}
+
+// ---------------------------------------------------------------- log and history
+let paneTab = null;
+function renderPane() {
+  const el = $('pane');
+  const y = el.scrollTop, same = paneTab === tab;
+  paneTab = tab;
+  for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.t === tab);
+  el.replaceChildren();
+  if (!S) return;
+  if (tab === 'log') {
+    S.log.forEach((ln, i) => el.append(h('div', {class: 'ln' + (i >= logSeen ? ' new' : '') + (ln.includes('--- ') ? ' turn' : ''), title: ln}, logJa(ln))));
+    el.scrollTop = el.scrollHeight;
+  } else {
+    const hs = S.history.slice().reverse();
+    if (!hs.length) el.append(h('div', {class: 'busy'}, 'まだ決定がありません。'));
+    for (const e of hs) {
+      const mine = e.by === 'human' || e.by === 'auto';
+      el.append(h('div', {class: 'hi'},
+        h('div', {class: 'meta'}, '#' + e.n + '　T' + e.t + '　P' + e.p + '　' + ({human: '自分', forced: '選択肢は1つ', auto: 'デッキAIに任せた', ai: 'デッキAI'}[e.by] || e.by) + (e.prompt ? '　' + e.prompt : '')
+          + (e.joined != null ? '　（#' + e.joined + ' と同じ画面で決定）' : '')),
+        h('div', null, '→ ' + e.label),
+        e.note ? h('div', {class: 'nt'}, 'メモ：' + e.note) : null,
+        mine ? h('div', {class: 'bar'}, h('button', {onclick: () => editNote(e)}, e.note ? 'メモを直す' : 'メモを書く'), h('button', {onclick: () => undo(e.n)}, 'ここに戻って打ち直す')) : null));
+    }
+    el.scrollTop = same ? y : 0;
+  }
+}
+function editNote(e) {
+  const ta = h('textarea', {id: 'noteEdit', rows: '4', style: 'width:100%'});
+  ta.value = e.note || '';
+  const save = async () => {
+    const d = await api('/api/note', {n: e.n, note: ta.value});
+    if (d.error && !d.status) { alert(d.error); return; }
+    closeDlg(); take(d);
+  };
+  openDlg(h('h2', null, e.n + ' 件目のメモ'), h('div', {class: 'busy'}, 'T' + e.t + '　P' + e.p + '　' + (e.prompt || '') + '　→ ' + e.label),
+    ta, h('div', {class: 'bar'}, h('button', {class: 'primary', onclick: save}, '保存'), h('button', {onclick: closeDlg}, 'やめる')));
+  ta.focus();
+}
+async function undo(n) {
+  if (!S) return;
+  const d = await api('/api/undo', n == null ? {} : {to: n});
+  if (d.error && !d.status) { alert(d.error); return; }
+  logSeen = 0; take(d);
+}
+const baseName = p => String(p || '').split(/[\\/]/).pop();
+function render() {
+  renderBoard(); renderAsk(); renderInfo(); renderPane(); markSel();
+  if (overTrash != null) showTrash(overTrash);
+  $('file').textContent = S && S.file ? '記録：' + baseName(S.file) : '';
+  $('file').title = S && S.file ? '記録：' + S.file + (S.train ? '\nAI学習用：' + S.train : '') : '';
+  $('bUndo').disabled = !S || !S.history.some(e => e.by === 'human' || e.by === 'auto');
+}
+
+// ---------------------------------------------------------------- dialogs
+function openDlg(...kids) { $('dlg').replaceChildren(h('button', {class: 'x', onclick: closeDlg}, '閉じる'), h('div', null, kids)); $('veil').classList.add('on'); }
+function closeDlg() { $('veil').classList.remove('on'); }
+$('veil').addEventListener('click', ev => { if (ev.target === $('veil')) closeDlg(); });
+// the trash lies over the board only: the card panel on the right stays in view and shows the card that is clicked
+function closeOver() { overTrash = null; $('over').classList.remove('on'); $('over').replaceChildren(); }
+$('over').addEventListener('click', ev => { if (ev.target === $('over')) closeOver(); });
+function showTrash(i) {
+  if (!S || !S.board) { closeOver(); return; }
+  const pl = S.board.players[i], el = $('over');
+  const old = el.querySelector('.inner'), y = old && overTrash === i ? old.scrollTop : 0;
+  overTrash = i;
+  const opts = optsWhere(r => r.t === 'trash' && r.p === i);
+  const inner = h('div', {class: 'inner'}, h('button', {class: 'x', onclick: closeOver}, '閉じる'),
+    h('h2', null, 'P' + i + ' ' + S.decks[i].id + ' のトラッシュ（' + pl.trash.length + ' 枚。後ろほど新しい）'),
+    opts.length ? h('div', {class: 'opts', style: 'margin-bottom:8px'}, opts.map(o => h('button', {onclick: () => { closeOver(); answer(o.key); }}, o.label))) : null,
+    pl.trash.length ? h('div', {class: 'cards'}, pl.trash.map(c => viewTile(c, true))) : h('div', {class: 'busy'}, 'トラッシュにカードはありません。'),
+    h('div', {class: 'busy', style: 'margin-top:8px;font-size:12px'}, 'カードをクリックすると、右の欄に説明が出ます。'));
+  el.replaceChildren(inner);
+  el.classList.add('on');
+  inner.scrollTop = y;
+  markSel();
+}
+const GROUPN = {main: 'デッキ', code: 'デッキコードから作ったデッキ', live: 'リーグ学習中のAI版'};
+function deckOptions() {
+  const out = [];
+  for (const g of ['main', 'code', 'live']) {
+    const ds = INIT.decks.filter(d => d.group === g);
+    if (ds.length) out.push(h('optgroup', {label: GROUPN[g]}, ds.map(deckOption)));
+  }
+  return out;
+}
+function deckOption(d) {
+  const bad = d.problems && d.problems.length;
+  return h('option', {value: d.id, disabled: bad ? '' : null, title: bad ? d.problems.join('；') : null}, (d.group === 'code' ? '' : d.id + '　') + (d.title || d.name || '') + (bad ? '（使えません）' : ''));
+}
+async function newDlg() {
+  INIT = await api('/api/init');
+  if (INIT.error) { alert(INIT.error); return; }
+  const sel = id => h('select', {id}, deckOptions());
+  // an official deck code is looked up as soon as it is pasted (or typed and left); the button does the same
+  const code = x => [h('label', null, 'P' + (x === 'A' ? 0 : 1) + ' デッキコード'),
+    h('div', null,
+      h('div', {class: 'bar', style: 'flex-wrap:nowrap'},
+        h('input', {type: 'text', id: 'f' + x, placeholder: '（任意）公式サイトのデッキコードを貼る。例：YTNjNz_FkN2It_MmZjMi' + (INIT.web ? '' : '　デッキファイル（.py）の場所を書いてもよい'),
+          onpaste: () => setTimeout(() => lookCode(x, true), 0), onchange: () => lookCode(x, true)}),
+        h('button', {style: 'white-space:nowrap', onclick: () => lookCode(x)}, 'メニューに追加')),
+      h('div', {class: 'busy', id: 'm' + x, style: 'font-size:12px'}))];
+  const ctl = id => h('select', {id}, h('option', {value: 'human'}, '自分で操作する'), h('option', {value: 'ai'}, 'このデッキのAI'));
+  const desc = h('div', {class: 'concept'});
+  const upd = () => {
+    const f = (p, v) => { const d = INIT.decks.find(x => x.id === v); return d ? h('div', null, h('b', null, p + ' ' + d.id + '（' + d.file + '）' + (d.kinds ? '　' + ['A', 'S', 'M', 'D'].filter(k => d.kinds[k]).map(k => KIND[k] + ' ' + d.kinds[k]).join('・') : '')), '\n' + (d.concept || '') + '\n\n') : null; };
+    desc.replaceChildren(f('P0', $('dA').value), f('P1', $('dB').value),
+      ...INIT.decks.filter(d => d.problems && d.problems.length).map(d => h('div', {class: 'err'}, d.id + '（使えません）：' + d.problems.join('；'))));
+  };
+  openDlg(h('h2', null, '新しい対局'),
+    h('div', {class: 'form'},
+      h('label', null, 'P0 のデッキ'), sel('dA'), h('label', null, 'P0 の操作'), ctl('cA'),
+      code('A'),
+      h('label', null, 'P1 のデッキ'), sel('dB'), h('label', null, 'P1 の操作'), ctl('cB'),
+      code('B'),
+      h('label', null, '乱数の種'), h('input', {type: 'text', id: 'seed', placeholder: '空欄＝ランダム。同じ数字を入れると、同じ配り方になります'}),
+      h('label', null, '先攻'), h('select', {id: 'first'}, h('option', {value: 'r'}, 'ランダム'), h('option', {value: '0'}, 'P0'), h('option', {value: '1'}, 'P1')),
+      h('label', null, 'VOLノイズ'), h('label', null, h('input', {type: 'checkbox', id: 'an'}), ' ノイズを取るときに聞かず、一番上の1枚を自動で取る（ノイズは裏向きで、どれを選んでも中身は見えません）'),
+      desc),
+    h('div', {class: 'bar', style: 'margin-top:12px'}, h('button', {class: 'primary', onclick: startNew}, '開始'),
+      h('span', {class: 'busy', style: 'font-size:12px'}, INIT.web ? 'デッキコードから作ったデッキと対局の記録は、このブラウザーの中に保存されます（「記録を開く」から書き出せます）。'
+        : 'デッキ：' + INIT.decks_folder + '（.py を 1 つ置くと 1 つ増えます）　記録：' + INIT.folder + '　AI学習用：' + INIT.train)));
+  $('dB').value = INIT.decks.some(d => d.id === INIT.rival) ? INIT.rival : INIT.decks[0].id;
+  $('dA').addEventListener('change', upd); $('dB').addEventListener('change', upd); upd();
+}
+const CODE_RE = /(^|[^A-Za-z0-9_])[A-Za-z0-9]{6}_[A-Za-z0-9]{6}_[A-Za-z0-9]{6}(?![A-Za-z0-9_])/;
+const codeSeen = {};
+let codeBusy = false;
+async function lookCode(x, quiet) {
+  // The official deck code in the field of side x: the server looks it up and writes one deck file into decks/; the deck is put into
+  // both menus and chosen for this side.  quiet: called by a paste or a change of the field (says nothing about a file path).
+  const box = $('f' + x), out = $('m' + x);
+  if (!box || !out || codeBusy) return;
+  const v = box.value.trim();
+  if (!CODE_RE.test(v)) {
+    if (!quiet) out.textContent = v ? '公式サイトのデッキコードではありません（コードの形：YTNjNz_FkN2It_MmZjMi）。' + (INIT && INIT.web ? '' : 'デッキファイルの場所を書いたときは、このボタンは押さずに「開始」を押してください。') : '先に、左の欄に公式サイトのデッキコードを貼ってください。';
+    return;
+  }
+  if (quiet && codeSeen[x] === v) return;
+  codeSeen[x] = v;
+  codeBusy = true;
+  out.className = 'busy';
+  out.textContent = '調べています…（このコードを初めて使うときは、公式サイトでデッキリストを調べます）';
+  const d = await api('/api/deckcode', {code: v});
+  codeBusy = false;
+  if (!$('m' + x)) return;                       // the dialog was closed meanwhile
+  if (d.error) { out.className = 'err'; out.textContent = d.error; return; }
+  const init = await api('/api/init');
+  if (!init.error && $('dA') && $('dB')) {
+    INIT = init;
+    for (const s of ['dA', 'dB']) { const keep = $(s).value; $(s).replaceChildren(...deckOptions()); $(s).value = keep; }
+  }
+  const kinds = {};
+  let n = 0;
+  for (const c of d.cards) { kinds[c.kind] = (kinds[c.kind] || 0) + c.n; n += c.n; }
+  const what = d.id + '「' + d.name + '」' + n + ' 枚（' + ['A', 'S', 'M', 'D'].filter(k => kinds[k]).map(k => KIND[k] + ' ' + kinds[k]).join('、') + '）';
+  if (d.problems.length) {
+    out.className = 'err';
+    out.textContent = '使えません：' + what + '。' + d.problems.join('；') + '。メニューには「使えません」と付けて載せました。足りない効果が書かれると、自動で使えるようになります。';
+    return;
+  }
+  $('d' + x).value = d.id;
+  box.value = '';
+  out.textContent = 'メニューに追加して選びました：' + what + '。' + (d.note ? d.note + '。' : '')
+    + (INIT && INIT.web ? 'このブラウザーの中に保存しました' : 'decks フォルダーに 1 つのファイル（' + baseName(d.path) + '）として保存しました') + '。次からはメニューから選べます。';
+  $('d' + x).dispatchEvent(new Event('change'));
+}
+async function startNew() {
+  const first = $('first').value, seed = $('seed').value.trim();
+  if (seed && !/^\d+$/.test(seed)) { alert('乱数の種は数字で入れてください'); return; }
+  const body = {a: $('fA').value.trim() || $('dA').value, b: $('fB').value.trim() || $('dB').value, seed: seed || null, first: first === 'r' ? null : +first,
+    control: [$('cA').value, $('cB').value], options: {auto_noise: $('an').checked}};
+  const d = await api('/api/new', body);
+  if (d.error && !d.status) { alert(d.error); return; }
+  closeDlg(); closeOver(); logSeen = 0; CARDS = {}; SEL = null; diceSeen = -1; take(d);
+}
+async function loadDlg() {
+  INIT = await api('/api/init');
+  if (INIT.error) { alert(INIT.error); return; }
+  const res = r => r.result ? (r.result.winner === 0 || r.result.winner === 1 ? 'P' + r.result.winner + ' の勝ち' : '引き分け') + '（' + (REASON[r.result.reason] || r.result.reason) + '）、' + r.result.turns + ' ターン' : '途中';
+  openDlg(h('h2', null, '記録を開く'), h('div', {class: 'busy'}, (INIT.web ? 'このブラウザーの中の記録です' : 'フォルダー：' + INIT.folder) + '。開くと最後の決定まで再現します。途中の対局は続きから打てます。終わった対局は「一手戻す」で打ち直せます（新しいファイルに保存）。'),
+    INIT.web ? webRecords() : null,
+    INIT.records.length ? INIT.records.map(r => h('div', {class: 'rec'},
+      h('div', null, h('div', null, r.id), h('div', {class: 'busy'}, 'P0 ' + r.decks[0] + '　vs　P1 ' + r.decks[1] + '　｜　' + res(r))),
+      h('button', {onclick: async () => { const d = await api('/api/load', {file: r.file}); if (d.error && !d.status) { alert(d.error); return; } closeDlg(); closeOver(); logSeen = 0; CARDS = {}; SEL = null; diceSeen = -1; take(d); }}, '開く'))) : h('div', null, 'まだ記録がありません。'));
+}
+// the browser version: the records are kept by the browser; out as one zip (to keep, or for the records folder of the PC version), in from files
+function webRecords() {
+  const msg = h('div', {class: 'busy', style: 'font-size:12px'});
+  const pick = h('input', {type: 'file', multiple: '', accept: '.zip,.json,application/zip,application/json', style: 'display:none', onchange: async () => {
+    const fs = Array.from(pick.files || []);
+    pick.value = '';
+    if (!fs.length) return;
+    msg.className = 'busy'; msg.textContent = '読み込んでいます…';
+    let r;
+    try { r = await BM_LOCAL.importRecords(fs); } catch (e) { msg.className = 'err'; msg.textContent = '読み込めませんでした：' + e; return; }
+    await loadDlg();
+    alert('読み込みました：新しい記録 ' + r.added + '、新しくなった記録 ' + r.updated + '、同じ記録 ' + r.same
+      + (r.kept ? '、ここにある記録のほうが決定が多いので残した記録 ' + r.kept : '') + (r.other ? '、記録ではないファイル ' + r.other : ''));
+  }});
+  const out = async () => {
+    msg.className = 'busy'; msg.textContent = '書き出しています…';
+    try { const n = await BM_LOCAL.exportRecords(); msg.textContent = n ? '記録 ' + n + ' 局を zip に書き出しました。' : 'まだ記録がありません。'; }
+    catch (e) { msg.className = 'err'; msg.textContent = '書き出せませんでした：' + e; }
+  };
+  return h('div', {style: 'margin:8px 0 4px'},
+    h('div', {class: 'bar'}, h('button', {onclick: out}, '記録を書き出す（zip）'), h('button', {onclick: () => pick.click()}, '記録を読み込む'), pick),
+    msg,
+    h('div', {class: 'busy', style: 'font-size:12px'}, '記録はこのブラウザーの中にだけあります。ブラウザーのデータを消したり、長い間このページを開かなかったりすると消えることがあるので、ときどき書き出してください。'
+      + '書き出した zip をパソコン版の records フォルダーに展開すると、パソコン版の「記録を開く」でも開けます。読み込めるのは、書き出した zip、パソコン版の records フォルダーを zip にしたもの、記録の .json ファイルです。'));
+}
+$('bNew').addEventListener('click', newDlg);
+$('bLoad').addEventListener('click', loadDlg);
+$('bUndo').addEventListener('click', () => undo(null));
+$('cHide').checked = prefs.hide; $('sView').value = prefs.view;
+$('cHide').addEventListener('change', () => { prefs.hide = $('cHide').checked; localStorage.setItem('bemaster', JSON.stringify(prefs)); render(); });
+$('sView').addEventListener('change', () => { prefs.view = $('sView').value; localStorage.setItem('bemaster', JSON.stringify(prefs)); render(); });
+for (const b of $('tabs').children) b.addEventListener('click', () => { tab = b.dataset.t; renderPane(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if ($('veil').classList.contains('on')) closeDlg(); else if (overTrash != null) closeOver(); hideMenu(); closeInfo(); } });
+(async () => {
+  const d = await api('/api/state?cards=1');
+  if (d.status && d.status !== 'none') take(d); else { render(); newDlg(); }
+})();
+</script>
+</body>
+</html>
