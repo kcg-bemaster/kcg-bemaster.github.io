@@ -9,6 +9,7 @@
   const PYODIDE = C.pyodide || 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
   const LAST = 'bemaster_web_last';            // localStorage: the record of the game on the page, opened again at the next start
   let py = null, bridge = null, stored = true, resumed = false, box = null;
+  let made = null;                             // exportRecords(): a zip the share sheet did not take yet (forgotten when a record changes)
 
   // ---- the box shown while Python is being loaded
   function say(msg, bad) {
@@ -119,6 +120,7 @@
       d = call(path, body);
     }
     if (body != null) {
+      made = null;
       const f = bridge.last_file();
       if (f) localStorage.setItem(LAST, f);
       await save();
@@ -126,27 +128,49 @@
     return d;
   }
 
-  // ---- the records out (a zip to download) and in (files the person chooses)
-  async function exportRecords() {
-    await ready;
+  // ---- the records out (a zip) and in (files the person chooses)
+  // A browser downloads the zip.  Opened from its icon on the home screen of an iPhone, the page has no place for a download (nothing happens, or the
+  // page is gone with no way back: WebKit bugs 275288, 290847), so there the zip goes to the share sheet, where it can be kept (「"ファイル"に保存」).
+  function makeZip() {
     const n = bridge.export_to('/tmp/bemaster_export.zip');
-    if (!n) return 0;
+    if (!n) return null;
     const data = py.FS.readFile('/tmp/bemaster_export.zip');
     py.FS.unlink('/tmp/bemaster_export.zip');
     const d = new Date(), p = x => String(x).padStart(2, '0');
     const name = 'BeMaster_records_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.zip';
-    const url = URL.createObjectURL(new Blob([data], {type: 'application/zip'}));
+    return {n, file: new File([data], name, {type: 'application/zip'})};
+  }
+  async function exportRecords() {             // -> the number of records written; words (a string) are thrown when the zip was not kept
+    await ready;
+    const z = made || makeZip();
+    made = null;
+    if (!z) return 0;
+    if (navigator.standalone === true && navigator.canShare && navigator.canShare({files: [z.file]})) {
+      try {
+        await navigator.share({files: [z.file]});
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw '保存しないまま、共有の画面が閉じられました。';
+        if (e && e.name === 'NotAllowedError') {   // too long after the press (the zip took its time): the next press has it ready
+          made = z;
+          throw 'もう一度「記録を書き出す（zip）」を押してください。';
+        }
+        throw e;
+      }
+      return z.n;
+    }
+    const url = URL.createObjectURL(z.file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = name;
+    a.download = z.file.name;
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    return n;
+    return z.n;
   }
   async function importRecords(files) {
     await ready;
+    made = null;
     const paths = [], dirs = [];
     let i = 0;
     for (const f of files) {                     // one folder each: the file keeps its own name (a record's name is its id)
