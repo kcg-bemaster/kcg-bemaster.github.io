@@ -200,70 +200,216 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
 #top #lLayout { display: none; } #top #lLayout.on { display: flex; }          /* the switch of the browser version */
 </style>
 <style id="phoneCss" media="(max-width: 900px)">
-/* ---- phones and other narrow screens (the browser version on an iPhone, 2026-12-19): one column that scrolls, the decision fixed at
-   the bottom of the screen, the card's text over the page when a card is tapped.  The script (setLayout) turns this sheet on and off in
-   the browser version; the PC program goes by the width of its window, as the media attribute says. */
-  html, body { height: auto; }
-  input, select, textarea { font-size: 16px; }                     /* iOS Safari zooms into a field with smaller letters */
-  #app { display: block; height: auto; min-width: 0; max-width: 900px; margin: 0 auto; }
-  #top { position: sticky; top: 0; z-index: 12; gap: 6px; padding: 5px 8px; }
-  #top h1 { font-size: 13px; line-height: 1.25; margin: 0; flex: 1 1 calc(100% - 215px); order: -2; }
-  #top h1 small { display: block; margin: 0 !important; }            /* the browser version's 非公式のファンツール: a line of its own, never cut off */
-  #lLayout { order: -1; }
-  #top button { padding: 4px 9px; font-size: 13px; }
-  #top label { font-size: 12px; }
-  #top label select { font-size: 16px; padding: 1px 2px; }           /* smaller letters: iOS makes the whole page bigger when the list is opened */
-  #top .sp, #file { display: none; }
-  #main { display: block; padding: 6px 6px 50vh; }
-  #boardwrap { display: block; }
-  #board { overflow: visible; gap: 5px; }
-  #main { overflow-x: clip; }                                       /* a browser makes the whole page smaller when something is wider than the screen */
-  .side { padding: 4px 6px 6px; border-left-width: 4px; }
-  .rowlabel { font-size: 11px; margin-top: 3px; }
-  .row { gap: 3px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .slot { min-height: 70px; padding: 2px; min-width: 0; }
-  .slot .tile { min-height: 64px; }
-  .slot .pos { font-size: 10px; right: 3px; }
-  .tile { padding: 2px 4px 3px; min-height: 52px; border-left-width: 4px; }
-  .tile .l1 { font-size: 10px; gap: 3px; }
-  .tile .kind { font-size: 9px; padding: 0 3px; }
-  .tile .nm { font-size: 11.5px; }
-  .tile .ttl, .tile .ex { display: none; }
-  .tile .ent { font-size: 10px; }
-  .badge { font-size: 9px; padding: 0 3px; }
-  .att { font-size: 10px; }
-  .hand { gap: 4px; }
-  .hand .tile { width: calc((100% - 8px) / 3); }
-  .cards .tile { width: calc((100% - 12px) / 3); }
-  .dirs .slot { min-height: 40px; } .dirs .tile { min-height: 36px; }
-  .back { width: 30px; height: 40px; }
-  #strip { --tk: 9px; grid-template-columns: 1fr; padding: 5px; }
-  #strip .mid { flex-direction: row; flex-wrap: wrap; border-left: 0; border-top: 1px solid #39435a; padding: 4px 0 0; min-width: 0; gap: 10px; }
-  .prow { flex-wrap: wrap; gap: 4px; padding: 3px 4px; }
-  .pn { flex: 1 1 100%; max-width: none; min-width: 0; }
-  .g { padding: 2px 4px 3px; }
-  .gl b { font-size: 15px; }
-  .cnts .c b { font-size: 15px; }
-  .turnno { font-size: 18px; }
-  #side { display: block; }
-  #ask { position: fixed; left: 0; right: 0; bottom: 0; max-width: 900px; margin: 0 auto; z-index: 15; max-height: 46vh; border-radius: 12px 12px 0 0; border-width: 2px 0 0; border-color: var(--hot);
-    box-shadow: 0 -6px 18px rgba(0, 0, 0, .55); padding: 4px 10px 10px; }
-  #ask.mini { max-height: 5.4em; overflow: hidden; }
-  #ask .grab { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 2px; cursor: pointer; }
-  #ask .prompt { font-size: 14px; }
-  .opts button { padding: 6px 9px; }
-  .arow { grid-template-columns: 96px 1fr; }
-  #info { display: none; position: fixed; left: 3vw; right: 3vw; top: 7vh; max-height: 80vh; z-index: 25; border: 1px solid #56617a; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
-  #info.open { display: block; }
-  #info .x { float: right; }
-  #logbox { height: 60vh; margin-top: 8px; }
-  #over { position: fixed; z-index: 20; padding: 8px; }
-  #dlg { width: 96vw; padding: 12px; max-height: 92vh; }
-  #veil { padding-top: 2vh; }
-  .form { grid-template-columns: 1fr; gap: 4px; }
-  .concept { grid-column: auto; }
-  #menu { max-width: 92vw; }
-  #menu button { padding: 9px 10px; }
+/* 神椿TCG BeMaster のブラウザー版：スマホ用の画面のスタイル（動きは web/phone.js）。tools/make_web.py が index.html の phoneCss に入れ、
+   画面が「スマホ用」のときだけ効く（ui.html の setLayout）。パソコン版には入らない（パソコン版の狭いウィンドウは ui.html の phoneCss のまま）。
+   縦（.po）：1 列。横（.la）：左に数値、中央に盤面、右に決定の欄。.low：低い画面（高さ 640 未満の縦）。大きさが合わないときは phone.js の fit() が全体を縮める。 */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#app { display: none; }
+#phone { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--bg); color: var(--ink); -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  font: 14px/1.25 "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
+#phone * { min-width: 0; }
+#phone button { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; padding: 0; text-align: inherit; }
+#phone button:focus-visible { outline: 3px solid var(--sel); outline-offset: 1px; }
+#phone button:active { filter: brightness(1.3); }
+#phone button:disabled { opacity: .4; }
+
+/* ---- the table: upright one column, sideways counters | table | decision */
+#phone .ph { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; overflow: hidden; display: grid; gap: 5px; padding: 5px 6px; background: var(--bg); }
+#phone .po { --dr: 38px; --hn: 54px; --hm: 37px; --bt: 50px; grid-template: "hd" 40px "i1" min-content "d1" var(--dr) "s1" minmax(84px, 1fr) "tk" 36px "s0" minmax(84px, 1fr) "d0" var(--dr) "i0" min-content "hn" min-content "ac" min-content / minmax(0, 1fr); }
+#phone .po.low { --dr: 28px; --hn: 42px; --hm: 30px; --bt: 44px; gap: 4px; padding: 3px 6px; grid-template-rows: 36px min-content var(--dr) minmax(64px, 1fr) 28px minmax(64px, 1fr) var(--dr) min-content min-content min-content; }
+#phone .la { --dr: 30px; --hn: 42px; --hm: 42px; --bt: 46px; gap: 5px 7px; grid-template: "i1 d1 hd" 30px "i1 s1 ac" minmax(60px, 1fr) "tb tk ac" 28px "i0 s0 ac" minmax(60px, 1fr) "i0 d0 ac" 30px "i0 hn ac" 42px / 144px minmax(0, 1fr) 176px; }
+#phone .la.tallh { --hn: 60px; grid-template-rows: 30px minmax(60px, 1fr) 28px minmax(60px, 1fr) 30px 60px; }
+#phone .i1 { grid-area: i1; } #phone .i0 { grid-area: i0; } #phone .d1 { grid-area: d1; } #phone .d0 { grid-area: d0; } #phone .s1 { grid-area: s1; } #phone .s0 { grid-area: s0; } #phone .hn { grid-area: hn; }
+
+/* ---- the line at the top */
+#phone .hdr { grid-area: hd; display: flex; align-items: center; gap: 8px; height: 40px; }
+#phone .low .hdr { height: 36px; } #phone .la .hdr { justify-content: space-between; }
+#phone .ib { flex: none; min-width: 44px; height: 40px; border-radius: 10px; background: var(--btn); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; padding: 0 9px; }
+#phone .low .ib { height: 36px; }
+#phone .ib svg { width: 20px; height: 20px; }
+#phone .hdr .tn { font-size: 20px; font-weight: 800; }
+#phone .hdr .tw { flex: 1; overflow: hidden; font-size: 12.5px; line-height: 1.25; }
+#phone .hdr .tw b, #phone .hdr .tw small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phone .hdr .tw small { font-size: 10px; color: var(--muted); }
+#phone .c0 { color: var(--p0); } #phone .c1 { color: var(--p1); }
+#phone .dc { flex: none; width: 38px; height: 40px; display: flex; align-items: center; justify-content: center; line-height: 0; }
+#phone .dc svg { width: 30px; height: 30px; } #phone .dc .face { fill: #fde047; stroke: #a16207; stroke-width: 2; } #phone .dc .pips { fill: #1f2937; }
+#phone .dc.pop svg { animation: pop .55s ease-out; }
+
+/* ---- the counters of a player: all of it opens the hand and the trash */
+#phone .inf { display: block; width: 100%; background: #1e2430; border-left: 5px solid; border-radius: 8px; padding: 4px 8px 5px 7px; }
+#phone .inf.n0 { border-color: var(--p0); } #phone .inf.n1 { border-color: var(--p1); }
+#phone .inf .l { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+#phone .inf .l + .l { margin-top: 4px; justify-content: space-between; }
+#phone .low .inf { padding: 2px 8px 3px 7px; } #phone .low .inf .l + .l { margin-top: 2px; }
+#phone .inf .id { font-weight: 700; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; max-width: 11em; }
+#phone .tag { font-size: 10.5px; border-radius: 999px; padding: 1px 7px; border: 1px solid #56617a; color: #d5dbe6; flex: none; }
+#phone .tag.now { background: var(--hot); border-color: var(--hot); color: #14181f; font-weight: 700; }
+#phone .inf .use { font-size: 10.5px; color: var(--muted); flex: 1 0 auto; display: flex; gap: 7px; } #phone .inf .use .more { display: none; }
+#phone .vol { display: flex; align-items: center; gap: 5px; margin-left: auto; flex: 0 1000 auto; min-width: 145px; } #phone .vol > * { flex: none; }
+#phone .lb { font-size: 10.5px; color: var(--muted); }
+#phone .vol .seg { display: flex; gap: 2px; flex: 0 1 auto; width: 108px; min-width: 64px; } #phone .seg i { flex: 1 1 0; max-width: 9px; height: 13px; border-radius: 2px; background: #2b3342; border: 1px solid #465069; } #phone .seg i.on { background: #f5c518; border-color: #f5c518; }
+#phone .vol b { font-size: 18px; line-height: 1; } #phone .vol small { color: var(--muted); font-size: 11px; }
+#phone .ms { display: inline-flex; gap: 10px; flex: none; }
+#phone .m { display: inline-flex; align-items: center; gap: 4px; }
+#phone .m i { width: 17px; height: 17px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 "Helvetica Neue", Arial, sans-serif; color: #fff; }
+#phone .ma i { background: #dc2626; } #phone .mb i { background: #2563eb; } #phone .mo i { background: #7e22ce; }
+#phone .m b, #phone .ct b { font-size: 15.5px; line-height: 1; } #phone .zero b { color: #7f8a9d; } #phone .zero i { opacity: .5; }
+#phone .ct { display: inline-flex; align-items: baseline; gap: 3px; } #phone .ct.full b { color: #fca5a5; } #phone .ct.us { box-shadow: 0 0 0 2px var(--hot); border-radius: 5px; padding: 0 4px; }
+#phone .lim { font-size: 8.5px; font-weight: 800; border-radius: 4px; padding: 2px 4px; line-height: 1; color: #7f8a9d; border: 1px solid #465069; text-decoration: line-through; flex: none; }
+#phone .lim.on { background: linear-gradient(135deg, #a21caf, #6d28d9); border-color: #a855f7; color: #fff; text-decoration: none; }
+#phone .la .inf { height: 100%; padding: 6px 6px 6px 7px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+#phone .la .inf .l { flex-wrap: wrap; gap: 4px 5px; }
+#phone .la .inf .id { flex: 1 1 0; max-width: none; }
+#phone .la .vol { margin-left: 0; width: 100%; min-width: 0; flex: none; order: 2; } #phone .la .vol .seg { flex: 1 1 0; min-width: 0; } #phone .la .seg i { max-width: none; height: 11px; } #phone .la .vol small { display: none; }
+#phone .la .inf .use { flex: 1 0 100%; order: 3; gap: 6px; font-size: 10.5px; white-space: nowrap; } #phone .la .inf .use .more { display: inline; } #phone .la .i1 .use { display: none; }
+#phone .la .inf .l.cnt { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; margin-top: 0; justify-content: start; }
+#phone .la .ms { grid-column: 1 / -1; justify-content: space-between; } #phone .la .tag { padding: 1px 5px; font-size: 10px; } #phone .la .ct .lb { font-size: 9.5px; } #phone .la .ct b { font-size: 14.5px; }
+#phone .la .lim { grid-column: 1 / -1; justify-self: start; }
+#phone .slim .inf { padding: 3px 5px 3px 6px; } #phone .slim .inf .l { gap: 2px 5px; } #phone .slim .inf .l.cnt { gap: 2px 8px; } #phone .slim .inf .id { font-size: 12.5px; } #phone .slim .vol b { font-size: 15px; } #phone .slim .m i { width: 15px; height: 15px; } #phone .slim .m b, #phone .slim .ct b { font-size: 13px; } #phone .slim .inf .use { font-size: 10px; }
+#phone .tbx { grid-area: tb; display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; } #phone .tbx b { font-size: 18px; } #phone .tbx span { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+#phone .uno { grid-area: ac; align-self: start; margin-top: 14px; text-align: center; font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+/* ---- the stage */
+#phone .stg, #phone .drs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px; min-height: 0; }
+#phone .drs.six { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+#phone .s { min-height: 0; border: 1px dashed #3d4759; border-radius: 8px; background: #151a23; position: relative; display: flex; }
+#phone .s.ce { border-color: #4b6ba8; background: #16203a; }
+#phone .no { flex: 1; display: flex; align-items: center; justify-content: center; color: #5d6880; font-size: 13px; border-radius: 7px; }
+#phone button.no { color: #ffe3b0; font-size: 18px; font-weight: 700; }
+#phone .t { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; border-radius: 7px; background: #27324a; border: 1px solid #3c4a68; border-top: 4px solid var(--c, var(--W)); padding: 3px 4px 4px 5px; overflow: hidden; position: relative; }
+#phone .tp { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; line-height: 1.15; white-space: nowrap; flex: none; }
+#phone .tp .pl { color: #aab4c3; font-size: 12px; } #phone .tp .st { color: #86efac; font-weight: 700; } #phone .tp.nar { font-size: 9px; letter-spacing: -.25px; } #phone .tp.nar .pl { font-size: 10px; }
+#phone .t .nm { font-weight: 700; font-size: 15px; line-height: 1.15; flex: none; word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#phone .t .ep { font-size: 10.5px; line-height: 1.2; color: #a9b6ca; flex: none; word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#phone .t .sp { flex: 1 0 0; }
+#phone .at { font-size: 11px; line-height: 1.2; flex: none; border-radius: 3px; border: solid transparent; border-width: 1px 3px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; word-break: break-all; }
+#phone .at.eq { background: #3b2d5e; color: #e4d6ff; } #phone .at.sg { background: #0c4a58; color: #c9f2fb; }
+#phone .t.sb { background: repeating-linear-gradient(135deg, #222834, #222834 7px, #1a1f29 7px, #1a1f29 14px); border-color: var(--c, var(--W)) #343d4f #343d4f; }
+#phone .t.sb .nm { color: #a9b3c3; } #phone .t.sb .tp .st { color: #fdba74; }
+/* too little room: squeeze() of phone.js takes these steps one after the other, so that no line is cut in half */
+#phone .t.q1 .ep { -webkit-line-clamp: 1; } #phone .t.q2 .at { -webkit-line-clamp: 1; } #phone .t.q3 .ep { display: none; } #phone .t.q4 .nm { -webkit-line-clamp: 1; } #phone .t.q5 { gap: 1px; padding-top: 1px; padding-bottom: 2px; } #phone .t.q5 .nm { font-size: 13px; } #phone .t.q5 .at { font-size: 10px; border-width: 0 3px; }
+#phone .sgs { display: flex; flex-direction: column; gap: 2px; flex: none; } #phone .t.q6 .sgs { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #0c4a58; border-radius: 3px; font-size: 10px; line-height: 1.2; color: #c9f2fb; } #phone .t.q6 .sgs .at { display: inline; border: 0; padding: 0 2px; } #phone .t.q7 { gap: 0; padding-bottom: 0; } #phone .t.q7 .tp { line-height: 1; } #phone .t.q7 .tp .pl { font-size: 10.5px; } #phone .t.q7 .sp { display: none; }
+
+/* ---- Directions and the hand */
+#phone .d { background: #1a3350; border: 1px solid #2c5480; border-radius: 7px; padding: 0 4px; font-size: 11px; line-height: 1.18; font-weight: 600; display: flex; align-items: center; overflow: hidden; word-break: break-all; position: relative; }
+#phone .d > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#phone .d.used { background: #1b212c; border-color: #343d4f; color: #7f8a9d; font-weight: 400; }
+#phone .d.none { background: #121720; border: 1px dashed #323b4c; }
+#phone .nohand { grid-column: 1 / -1; align-self: center; font-size: 12px; color: var(--muted); height: var(--hn); line-height: var(--hn); }
+#phone .low .d { font-size: 10px; line-height: 1.15; }
+#phone .hnd { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; min-height: 0; }
+#phone .k { border-radius: 7px; border: 1px solid #3c4a68; background: #222a37; padding: 4px 4px 4px 5px; font-size: 11.5px; line-height: 1.18; font-weight: 700; overflow: hidden; display: flex; gap: 4px; align-items: flex-start; position: relative; }
+#phone .kc { flex: none; width: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#phone .kd { width: 16px; height: 16px; border-radius: 4px; font: 700 11px/16px "Helvetica Neue", Arial, sans-serif; text-align: center; color: #fff; display: block; }
+#phone .kd.A { background: #64748b; } #phone .kd.S { background: #0e7490; } #phone .kd.M { background: #7e22ce; } #phone .kd.D { background: #15803d; }
+#phone .md { display: flex; gap: 2px; font: 700 9.5px/1 "Helvetica Neue", Arial, sans-serif; color: #fde68a; white-space: nowrap; } #phone .md i { width: 8px; height: 8px; border-radius: 50%; } #phone .md i.za { background: #ef4444; } #phone .md i.zb { background: #3b82f6; } #phone .md i.zo { background: #a855f7; }
+#phone .k .tx { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; word-break: break-all; }
+#phone .k small { display: block; font-size: 9.5px; font-weight: 400; color: #a9b6ca; }
+#phone .k.kM { background: #3a3418; border-color: #5d5426; } #phone .k.kD { background: #182c45; border-color: #2c5480; }
+#phone .k.kA, #phone .k.kS { border-top: 3px solid var(--c, var(--W)); padding-top: 2px; }
+#phone .hnd .k { height: var(--hn); } #phone .po .hnd.many .k { height: var(--hm); font-size: 10.5px; padding: 2px 3px 2px 4px; } #phone .po .hnd.many .tx { -webkit-line-clamp: 2; }
+#phone .po .hnd.many .kd, #phone .low .hnd .kd { width: 14px; height: 14px; line-height: 14px; font-size: 10px; } #phone .po .hnd.many .md { gap: 1px; } #phone .po .hnd.many .kc { gap: 2px; } #phone .po .hnd.many .k small { font-size: 8.5px; }
+#phone .low .hnd .k { font-size: 10.5px; padding: 2px 3px 2px 4px; } #phone .low .hnd .tx { -webkit-line-clamp: 3; } #phone .low .hnd.many .tx { -webkit-line-clamp: 2; }
+#phone .la .hnd { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; } #phone .la .hnd .k { font-size: 11px; padding: 3px 4px; } #phone .la .hnd .k small { font-size: 9px; }
+#phone .la .hnd.lots { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); height: 100%; gap: 3px; }
+#phone .la .hnd.lots .k { height: auto; min-height: 0; padding: 0 3px; font-size: 10px; line-height: 1.1; gap: 3px; align-items: center; } #phone .la .hnd.lots .tx { -webkit-line-clamp: 2; } #phone .la .hnd.lots .kd { width: 13px; height: 13px; line-height: 13px; font-size: 9px; } #phone .la .hnd.lots .kc { width: 13px; gap: 1px; } #phone .la .hnd.lots .md { font-size: 8px; gap: 1px; } #phone .la .hnd.lots .md i { width: 6px; height: 6px; } #phone .la .hnd.lots small { display: none; }
+#phone .hnd.scy { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; align-content: start; } #phone .la .hnd.lots.scx { overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-columns: 46px; }
+#phone .hnd.scy, #phone .hnd.scx { margin: -2px; padding: 2px; scrollbar-width: none; } #phone .hnd::-webkit-scrollbar { display: none; }
+#phone .k.q1 small { display: none; } #phone .k.q2 .tx { -webkit-line-clamp: 2; } #phone .hnd .k.q3, #phone .shw .k.q3 { font-size: 10px; line-height: 1.1; padding-top: 1px; padding-bottom: 1px; } #phone .hnd .k.q3 .kd { height: 12px; line-height: 12px; } #phone .hnd .k.q3 .kc { gap: 1px; } #phone .hnd .k.q3 .md { font-size: 8px; }
+#phone .bk { border-radius: 6px; border: 1px solid #56617a; background: repeating-linear-gradient(45deg, #3a4354, #3a4354 6px, #2e3646 6px, #2e3646 12px); height: var(--hn); } #phone .many .bk { height: var(--hm); } #phone .lots .bk { height: auto; }
+
+/* ---- the colours of the cards (the colour of the Artist or Song is the edge at the top) and the frames: can be used now, chosen */
+#phone .cR { --c: var(--R); } #phone .cU { --c: var(--U); } #phone .cY { --c: var(--Y); } #phone .cW { --c: var(--W); } #phone .cK { --c: #05070a; } #phone .cALL { --c: var(--ALL); }
+#phone .can { box-shadow: 0 0 0 2px var(--hot); } #phone .pick { box-shadow: 0 0 0 3px var(--go); }
+#phone .od { position: absolute; right: 3px; top: 3px; min-width: 20px; height: 20px; border-radius: 99px; background: var(--go); color: #fff; font: 700 13px/20px "Helvetica Neue", Arial, sans-serif; text-align: center; }
+
+/* ---- the last thing that happened: one line, all of it opens the log */
+#phone .tick { grid-area: tk; display: flex; align-items: center; gap: 7px; background: #141922; border: 1px solid #2c3444; border-radius: 8px; padding: 0 5px 0 9px; font-size: 12px; overflow: hidden; width: 100%; }
+#phone .tick .x { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cdd6e3; }
+#phone .tick .go { flex: none; color: #93c5fd; font-weight: 700; } #phone .tick .nw { flex: none; background: #1d4ed8; color: #fff; border-radius: 99px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
+
+/* ---- the decision */
+#phone .ac { grid-area: ac; background: var(--panel); border: 1px solid #39435a; border-radius: 12px; padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+#phone .low .ac { padding: 4px 7px 5px; gap: 4px; } #phone .la .ac { gap: 6px; padding: 7px; overflow: hidden; margin-top: 30px; justify-content: flex-end; }
+#phone .q { display: flex; gap: 7px; align-items: baseline; font-size: 14px; line-height: 1.3; width: 100%; min-height: 0; }
+#phone .low .q { font-size: 13px; } #phone .la .q { flex-direction: column; gap: 4px; flex: 1 1 0; font-size: 13px; overflow: hidden; }
+#phone .by { flex: none; font-size: 11.5px; font-weight: 800; border-radius: 5px; padding: 2px 7px; color: #0b1220; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #phone .by.n0 { background: var(--p0); } #phone .by.n1 { background: var(--p1); }
+#phone .q .x { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } #phone .low .q .x { -webkit-line-clamp: 2; }
+#phone .q .win { color: #86efac; font-weight: 700; } #phone .er { color: var(--bad); font-size: 12.5px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; width: 100%; } #phone .er.mild { color: #fdba74; }
+#phone .shw { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } #phone .shw .k { height: 44px; } #phone .shw .tx { -webkit-line-clamp: 3; } #phone .la .shw { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; } #phone .la .shw .k { height: 32px; font-size: 10.5px; padding: 1px 3px; align-items: center; } #phone .la .shw .tx { -webkit-line-clamp: 2; } #phone .la .shw small { display: none; }
+#phone .bt { display: flex; gap: 6px; } #phone .bt.grid { display: grid; } #phone .la .bt { flex-direction: column; flex: none; } #phone .la .bt.grid { display: grid; }
+#phone .b { height: var(--bt, 50px); border-radius: 10px; background: var(--btn); border: 1px solid #46526a; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; text-align: center; line-height: 1.15; overflow: hidden; }
+#phone .b.go { background: var(--go); border-color: var(--go); color: #fff; }
+#phone .b.hot { border: 2px solid var(--hot); background: #33260d; color: #ffe3b0; flex: 1; word-break: keep-all; padding: 0 6px; } #phone .b.hot .n { background: var(--hot); color: #14181f; border-radius: 999px; min-width: 24px; padding: 2px 6px; font-size: 14px; flex: none; } #phone .b.hot .ht { min-width: min-content; } #phone .po .b.hot + .b.w { flex: .62; }
+#phone .b.sm { font-size: 12.5px; font-weight: 600; padding: 0 8px; flex: none; min-width: 46px; } #phone .b.w { flex: 1; } #phone .b.tight { font-size: 12.5px; padding: 0 6px; } #phone .b small { font-size: 11px; font-weight: 400; display: block; }
+#phone .b.okb { flex-direction: column; gap: 1px; flex: none; min-width: 74px; } #phone .b.okb br { display: none; } #phone .ft .b.okb { flex-direction: row; } #phone .q.busy { color: var(--muted); align-items: center; }
+#phone .ac .b.q1 { font-size: 12.5px; padding: 0 4px; gap: 4px; } #phone .ac .b.q1 .n { font-size: 12px; min-width: 20px; padding: 1px 5px; } #phone .ac .b.q2 { font-size: 11px; padding: 0 2px; } #phone .ac .b.q3 { font-size: 10px; line-height: 1.05; word-break: break-all; }
+#phone .la .b { width: 100%; flex: none; } #phone .la .two2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px; } #phone .la .two2 .b { padding: 0 2px; font-size: 12px; }
+
+/* ---- the choices, by kind; five places stand in the five columns of the stage */
+#phone .gr + .gr { margin-top: 11px; }
+#phone .gr h4 { margin: 0 0 5px; font-size: 13px; font-weight: 700; display: flex; gap: 7px; align-items: center; color: #d5dbe6; line-height: 1.25; } #phone .gr h4 small { font-weight: 400; color: var(--muted); font-size: 11px; }
+#phone .gt { font-size: 11px; border-radius: 4px; padding: 1px 6px; color: #fff; background: #475569; flex: none; }
+#phone .gt.sing { background: #0e7490; } #phone .gt.magic, #phone .gt.equip, #phone .gt.equip_ab { background: #7e22ce; } #phone .gt.place, #phone .gt.use { background: #1d6fa5; } #phone .gt.ability { background: #9a5b09; }
+#phone .ch { display: grid; gap: 6px; } #phone .ch.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } #phone .ch.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } #phone .ch.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#phone .stack { display: flex; flex-direction: column; gap: 4px; } #phone .stack .o { flex: none; }
+#phone .o { min-height: 50px; border-radius: 9px; background: #2a3344; border: 1px solid #4b5872; padding: 4px 6px; font-size: 14px; font-weight: 600; line-height: 1.2; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; overflow: hidden; word-break: break-all; position: relative; width: 100%; }
+#phone .o small { font-size: 10.5px; color: #b7c1d1; font-weight: 400; } #phone .o.off { background: none; border: 1px dashed #2e3747; color: #4d586e; font-weight: 400; }
+#phone .two .o, #phone .one .o { align-items: flex-start; text-align: left; padding: 5px 11px; } #phone .one .o { font-size: 13.5px; }
+
+/* ---- what opens over the table */
+#phone .ov { position: absolute; inset: 0; background: rgba(4, 7, 12, .62); z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; }
+#phone .sh { background: var(--panel); border-radius: 16px 16px 0 0; border-top: 1px solid #56617a; max-height: 80%; display: flex; flex-direction: column; box-shadow: 0 -10px 30px rgba(0, 0, 0, .5); }
+#phone .sh.tall { height: 88%; max-height: 88%; } #phone .low .sh { max-height: 88%; }
+#phone .sh > header { display: flex; align-items: center; gap: 8px; padding: 9px 10px 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
+#phone .sh h3 { margin: 0; font-size: 16px; flex: 1; line-height: 1.25; } #phone .sh h3 small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; margin-top: 1px; }
+#phone .cl { flex: none; height: 44px; min-width: 76px; border-radius: 10px; background: #313b4e; font-weight: 700; font-size: 14px; text-align: center; padding: 0 10px; }
+#phone .bd { overflow: auto; overscroll-behavior: contain; padding: 10px 12px 14px; -webkit-overflow-scrolling: touch; font-size: 14px; line-height: 1.5; flex: 1 1 auto; min-height: 0; }
+#phone .ft { padding: 8px 12px 10px; border-top: 1px solid var(--line); display: flex; gap: 8px; flex: none; } #phone .ft .b { flex: 1; height: 50px; }
+#phone .la .ov { flex-direction: row; } #phone .la .sh { width: 62%; height: 100%; max-height: none; border-radius: 16px 0 0 16px; border-top: 0; border-left: 1px solid #56617a; }
+#phone .la .sh > header { padding: 5px 8px 5px 14px; } #phone .la .ft { padding: 6px 10px; } #phone .la .ft .b { height: 44px; width: auto; }
+#phone .tb { display: flex; gap: 6px; flex: 1; } #phone .tb button { flex: 1; min-height: 44px; border-radius: 10px; background: #262e3c; border: 1px solid #39435a; text-align: center; font-weight: 700; font-size: 13.5px; padding: 3px 4px; line-height: 1.2; } #phone .tb button.on { background: var(--go); border-color: var(--go); color: #fff; }
+#phone .tb.sq { flex-wrap: wrap; } #phone .tb.sq button { flex: 1 0 40%; }
+#phone .lg { font-size: 13px; line-height: 1.45; padding: 3px 0 3px 8px; border-left: 3px solid transparent; -webkit-user-select: text; user-select: text; } #phone .lg.n0 { border-left-color: var(--p0); } #phone .lg.n1 { border-left-color: var(--p1); } #phone .lg.new { background: #2b2712; }
+#phone .lg.turn { color: #7fb0ff; font-weight: 700; margin-top: 10px; border-left: 0; border-top: 1px solid #2c3444; padding: 7px 0 3px; background: none; } #phone .lg.turn small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+#phone .hs { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #2c3444; padding: 7px 0; } #phone .hs > div { flex: 1; font-size: 13.5px; line-height: 1.4; } #phone .hs small { color: var(--muted); display: block; font-size: 11.5px; } #phone .hs .b { height: 44px; width: auto; flex: none; font-size: 12.5px; } #phone .hs .nt { color: #fdba74; font-size: 12.5px; }
+#phone .pr { white-space: pre-wrap; background: var(--soft); border-radius: 8px; padding: 9px 11px; margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; -webkit-user-select: text; user-select: text; }
+#phone .qs { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+#phone .chs { display: flex; flex-wrap: wrap; gap: 6px; } #phone .chs span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; background: var(--soft); } #phone .chs .md { display: inline-flex; border: 0; padding: 0; background: none; vertical-align: -1px; }
+#phone details { margin-top: 9px; background: var(--soft); border-radius: 8px; } #phone summary { padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; } #phone details > div { padding: 0 12px 10px; font-size: 13px; -webkit-user-select: text; user-select: text; } #phone .fq { border-top: 1px solid var(--line); padding: 8px 0; } #phone .fq b { display: block; }
+#phone .do { display: flex; flex-direction: column; gap: 7px; margin-bottom: 11px; } #phone .do .b { flex: none; width: 100%; justify-content: flex-start; text-align: left; background: #33260d; border: 2px solid var(--hot); color: #ffe3b0; height: auto; min-height: 50px; padding: 7px 12px; } #phone .do.alt { margin: 8px 0 0; } #phone .do.alt .b { background: #2a3344; border: 1px solid #4b5872; color: var(--ink); min-height: 46px; font-size: 13.5px; }
+#phone .mn { display: grid; gap: 8px; } #phone .mn .b { justify-content: space-between; padding: 0 14px; text-align: left; font-weight: 600; width: 100%; } #phone .mn .b small { color: var(--muted); font-size: 12px; } #phone .mn .b.mid { justify-content: center; } #phone .mn .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #phone .mn .lbl { font-size: 12.5px; color: var(--muted); margin-top: 5px; margin-bottom: -3px; } #phone .mn p { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.55; -webkit-user-select: text; user-select: text; }
+#phone .cds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #phone .cds .k { min-height: 74px; font-size: 13.5px; padding: 6px; } #phone .cds .kd { width: 18px; height: 18px; line-height: 18px; } #phone .cds .kc { width: 18px; } #phone .cds .k small { font-size: 11px; margin: 2px 0 0; } #phone .cds .tx { -webkit-line-clamp: 5; } #phone .cds .k.off { opacity: .5; } #phone .cds .bk { height: 74px; } #phone .la .cds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#phone .sub { font-size: 12.5px; color: var(--muted); margin: 13px 0 6px; } #phone .sub:first-child { margin-top: 0; }
+#phone .att2 { border-left: 3px solid #56617a; padding-left: 10px; } #phone .att2 > b { display: block; margin-bottom: 5px; } #phone .att2 > b small { font-weight: 400; color: var(--muted); font-size: 12px; } #phone .cl.bkb { min-width: 62px; }
+#phone .li { display: flex; gap: 6px; } #phone .li + .li { margin-top: 6px; } #phone .li .o { flex: 1; flex-direction: row; justify-content: flex-start; text-align: left; gap: 8px; padding: 5px 9px; } #phone .li .o small { display: block; } #phone .li .mk { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #5d6b86; font: 700 14px/22px "Helvetica Neue", Arial, sans-serif; text-align: center; } #phone .li .o.pick .mk { background: var(--go); border-color: var(--go); color: #fff; } #phone .li .kd { flex: none; width: 18px; height: 18px; line-height: 18px; } #phone .li .b { width: 62px; flex: none; height: auto; min-height: 50px; font-size: 12.5px; padding: 0 4px; }
+#phone .as { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 7px; align-items: stretch; } #phone .as + .as { margin-top: 8px; } #phone .as .k { min-height: 64px; font-size: 13px; } #phone .as .ch { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; } #phone .as .o { font-size: 12px; padding: 3px 4px; } #phone .as .o.pick { background: var(--go); border-color: var(--go); box-shadow: none; color: #fff; }
+#phone .ts { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #e6ebf2; color: #10151d; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 700; z-index: 9; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; } #phone .ts.up { bottom: auto; top: 46px; }
+
+/* ---- no game yet */
+#phone .st0 { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 20px; max-width: 460px; margin: 0 auto; } #phone .st0 h2 { margin: 0; font-size: 22px; } #phone .st0 p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; } #phone .st0 .b { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  #phone .sh.in { animation: shUp .16s ease-out; } #phone .la .sh.in { animation-name: shIn; }
+  @keyframes shUp { from { transform: translateY(24px); } } @keyframes shIn { from { transform: translateX(24px); } }
+}
+
+/* ---- the two dialogs of ui.html (a new game, the records) on a phone */
+#veil { align-items: flex-end; padding: 0; }
+#dlg { width: 100%; max-width: 620px; max-height: 94%; max-height: 94dvh; margin: 0 auto; padding: 0 12px 12px; border-radius: 16px 16px 0 0; overscroll-behavior: contain; font-size: 14px; }
+#dlg > .x { position: sticky; top: 8px; z-index: 2; height: 44px; min-width: 76px; border-radius: 10px; background: #313b4e; border: 0; font-weight: 700; margin: 8px 0 0 8px; }
+#dlg h2 { font-size: 17px; line-height: 44px; margin: 8px 0 6px; }
+#dlg button { min-height: 44px; border-radius: 10px; }
+#dlg input, #dlg select, #dlg textarea { font-size: 16px; }                     /* iOS Safari zooms into a field with smaller letters */
+#dlg .form { grid-template-columns: 92px minmax(0, 1fr); gap: 7px 8px; clear: both; }
+#dlg .form label { font-size: 13px; line-height: 1.35; }
+#dlg .form select, #dlg .form input[type=text] { min-height: 44px; min-width: 0; padding: 4px 8px; border-radius: 10px; }
+#dlg .form input[type=checkbox] { width: 22px; height: 22px; vertical-align: -5px; margin: 0 6px 0 0; }
+#dlg .concept { max-height: none; }
+#dlg > div > .bar:last-child { position: sticky; bottom: -12px; margin: 10px -12px -12px !important; padding: 10px 12px 12px; background: var(--panel); border-top: 1px solid var(--line); }
+#dlg > div > .bar:last-child .primary { flex: 1 0 100%; min-height: 52px; font-size: 16px; font-weight: 700; }
+#dlg .rec { align-items: center; padding: 8px 0; } #dlg .rec button { min-width: 64px; }
+@media (max-height: 430px) { #dlg > div > .bar:last-child .busy { display: none; } #dlg > div > .bar:last-child .primary { min-height: 44px; } }        /* sideways: the fields need the room */
 </style>
 </head>
 <body>
@@ -306,8 +452,596 @@ textarea#note { width: 100%; min-height: 40px; resize: vertical; border: 1px sol
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=6e0dfb6d0c86"></script>
-<script src="web.js?v=6e0dfb6d0c86"></script>
+<script src="config.js?v=b0768e0d577f"></script>
+<script src="web.js?v=b0768e0d577f"></script>
+<script>
+// 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
+// tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
+// パソコン版（play.py）には入らない。スタイルは web/phone.css。要求（/api/...）や決定の送り方、ログの日本語は ui.html のものをそのまま使う。
+//   いつも見えるもの：両方のステージ・Direction・数値、自分の手札、最後に起きたこと、今の質問と大きなボタン
+//   押すと開くもの　：できること（全部の選択肢）、カードの説明、ログと操作、メニュー、相手の手札とトラッシュ
+// 答えになるボタンには data-key（選択肢の key）が付いている：tools/phone_check.html が、どの選択肢にも届くことを確かめる。
+'use strict';
+(() => {
+const ICON = {
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg>'};
+let root = null, ph = null;                  // #phone and the page in it
+let stack = [];                              // what is open over the table, the last one on top
+let side = false, low = false;               // held sideways; a low screen
+let at = '', barH = 0, shownAt = -1e9;       // the question on the screen, the height of its buttons, when it came
+let tabLog = 'log', diceWas = -1, msg = '';
+let lastSheet = null;                        // {key, y}: the sheet drawn last, to keep its place when it is drawn again
+
+// ---------------------------------------------------------------- words
+const raw = s => { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild; };
+const nameOf = c => shortName(info(c).name);
+const epOf = c => titleOf(info(c).name).replace(/[【】「」]+/g, ' ').trim();
+const colOf = c => ((c.cols || []).length > 1 ? 'ALL' : (c.cols || [])[0] || 'W');
+// The cards on this page carry names, not codes: a code in a sentence is taken out before the name of its card and becomes the name where it stands alone.
+function plain(s) {
+  s = String(s == null ? '' : s);
+  const re = /(?:ex[A-Z]|prm[A-Z]|[A-Z]{2})-\d+/g;
+  let out = '', i = 0, m;
+  while ((m = re.exec(s))) {
+    const c = CARDS[m[0]];
+    if (!c || /[A-Za-z0-9]/.test(s[m.index - 1] || '')) continue;
+    out += s.slice(i, m.index);
+    i = m.index + m[0].length;
+    const short = shortName(c.name), gap = /^[ \u3000]*/.exec(s.slice(i))[0].length;
+    if (s.startsWith(c.name, i + gap)) i += gap + c.name.length - short.length;
+    else if (s.startsWith(short, i + gap)) i += gap;
+    else {
+      out += short;
+      const st = /^([AS])(?=[ \u3000；]|$)/.exec(s.slice(i));        // 「CA-14A」「CA-14S」 of a preview: Active, Standby
+      if (st) { out += st[1] === 'S' ? '(S)' : ''; i++; }
+    }
+  }
+  return out + s.slice(i);
+}
+const bare = s => plain(s).replace(/^《[^》]*》/, '');
+// a deck made from a deck code is called by its name here, not by the code
+const deckName = i => { const d = S.decks[i]; return /^\w{6}_\w{6}_\w{6}$/.test(d.id) ? (d.title || d.id).split('（')[0] : d.id; };
+function logLine(ln) {
+  let s = plain(logJa(ln).replace(/（[a-z][a-z0-9_]*）/g, ''));          // without the engine's own names of effects
+  S.board.players.forEach((p, i) => { if (p.name !== deckName(i)) s = s.split(p.name).join(deckName(i)); });
+  return s;
+}
+const save = () => localStorage.setItem('bemaster', JSON.stringify(prefs));
+
+// ---------------------------------------------------------------- what can be done with a thing on the table (the rules of ui.html)
+const ofArt = (a, i, p) => optsWhere(r => (r.uid === a.uid && (r.t === 'art' || r.act === 'equip' || r.act === 'sing')) || (r.act === 'play' && r.p === p && r.slot === i && r.mode)
+  || (r.act === 'evolve' && r.p === p && r.slot === i) || (r.t === 'swap' && r.p === p && (r.i === i || r.j === i)) || (r.t === 'slot' && r.p === p && r.i === i));
+const ofSlot = (i, p) => optsWhere(r => r.p === p && ((r.slot === i && (r.act === 'play' || r.act === 'evolve') && !r.mode) || (r.t === 'slot' && r.i === i)));
+const ofDir = d => optsWhere(r => r.t === 'dir' && r.uid === d.uid);
+const ofHand = (code, p) => optsWhere(r => r.p === p && r.code === code && (r.t === 'hand' || r.act === 'sing'));
+const ofTrash = (code, p) => optsWhere(r => r.t === 'trash' && r.p === p && r.code === code);
+const isAct = q => q.kind === 'choose_action';
+const isNone = o => !!o.ref && o.ref.t === 'none';
+const ready = () => S && S.q && (!S.q.multi || (picks.length >= S.q.lo && picks.length <= S.q.hi));
+
+// ---------------------------------------------------------------- open, close, answer
+const stop = ev => { if (ev) ev.stopPropagation(); };
+const open = o => ev => { stop(ev); stack.push(o); draw(); };
+const only = o => ev => { stop(ev); stack = o ? [o] : []; draw(); };
+const back = ev => { stop(ev); stack.pop(); draw(); };
+function send(key, more) { const n = S.q && S.q.n; stack = []; answer(key, more); return n; }
+const choose = o => ev => { stop(ev); if (!S || !S.q) return; if (S.q.multi) togglePick(o.key); else send(o.key); };
+async function goBack(n) {
+  if (!S || !S.history.some(e => e.by === 'human' || e.by === 'auto')) return;
+  stack = [];
+  msg = '戻しています…';
+  draw();
+  await undo(n == null ? null : n);
+  msg = '';
+  logSeen = S ? S.log.length : 0;             // nothing on the log is new after going back
+  draw();
+}
+
+// ---------------------------------------------------------------- parts
+const B = (cls, on, ...kids) => h('button', {class: 'b ' + cls, onclick: on}, kids);
+function K(o, cls, ...kids) {                  // a button that answers with the option o
+  const i = picks.indexOf(o.key);
+  return h('button', {class: cls + (i >= 0 ? ' pick' : ''), 'data-key': o.key, onclick: choose(o)}, kids, i >= 0 && S.q.ordered ? h('span', {class: 'od'}, i + 1) : null);
+}
+function frame(el, os) {                       // can be used now; chosen (a question with several picks)
+  if (!os.length || S.status === 'busy') return el;
+  const i = os.findIndex(o => picks.includes(o.key));
+  el.classList.add(i >= 0 ? 'pick' : 'can');
+  if (i >= 0 && S.q.ordered) el.append(h('span', {class: 'od'}, picks.indexOf(os[i].key) + 1));
+  return el;
+}
+const tap = (os, o) => ev => {                 // a tap on a card of the table: a question with several picks takes it at once, else its sheet opens
+  if (S.q && S.q.multi && os.length) { stop(ev); togglePick(os[0].key); } else only(o)(ev);
+};
+const dots = b => !b ? null : b[0] === 'vol' ? h('span', {class: 'md'}, 'V' + b[1]) : h('span', {class: 'md'}, b[1] > 3 ? [h('i', {class: 'z' + b[0]}), b[1]] : Array.from({length: b[1]}, () => h('i', {class: 'z' + b[0]})));
+function cardEl(code, on, title) {             // a card of the hand, the trash or a question
+  const c = info(code), ep = epOf(code);
+  return h('button', {class: 'k k' + c.kind + ' c' + colOf(c), onclick: on, 'data-code': code},
+    h('span', {class: 'kc'}, h('span', {class: 'kd ' + c.kind}, c.kind), dots(c.bonus)), h('span', {class: 'tx'}, nameOf(code), title !== false && ep ? h('small', null, ep) : null));
+}
+function die() {
+  const d = S.board.dice, b = h('button', {class: 'dc', 'aria-label': 'サイコロ（ダイス）' + (d ? 'の目 ' + d.n : 'はまだ'), onclick: only({k: 'dice'})});
+  b.innerHTML = dieSvg(d ? d.n : null);
+  if (d && diceWas >= 0 && S.board.dice_n !== diceWas) b.classList.add('pop');
+  diceWas = S.board.dice_n || 0;
+  if (!d) b.style.opacity = .35;
+  return b;
+}
+const turnText = () => S.status === 'over' ? '対局終了' : deckName(S.board.cur) + ' のターン';
+function header() {
+  const b = S.board, can = S.history.some(e => e.by === 'human' || e.by === 'auto');
+  return h('div', {class: 'hdr'}, h('button', {class: 'ib', 'aria-label': 'メニュー', onclick: only({k: 'menu'})}, raw(ICON.menu)),
+    side ? null : [h('span', {class: 'tn'}, 'T' + b.turn), h('div', {class: 'tw'}, h('b', {class: 'c' + b.cur}, turnText()), h('small', null, 'BeMaster・非公式のファンツール'))],
+    die(), h('button', {class: 'ib', 'aria-label': '一手戻す', disabled: !can, onclick: ev => { stop(ev); goBack(); }}, raw(ICON.undo), '戻す'));
+}
+function counters(pl, cls, shown) {
+  const me = pl.idx, b = S.board, cur = b.cur === me && S.status !== 'over', ncap = pl.noise_cap == null ? 5 : pl.noise_cap;
+  const ct = (l, n, c) => h('span', {class: 'ct' + (c ? ' ' + c : '')}, h('span', {class: 'lb'}, l), h('b', null, n));
+  const seg = h('span', {class: 'seg'});
+  for (let i = 0; i < Math.min(12, pl.target); i++) seg.append(h('i', {class: i < pl.vol ? 'on' : ''}));
+  const usable = optsWhere(r => r.t === 'trash' && r.p === me).length && S.status !== 'busy';
+  return h('button', {class: 'inf n' + me + ' ' + cls, onclick: only({k: 'player', p: me})},
+    h('div', {class: 'l'}, h('span', {class: 'id c' + me}, 'P' + me + ' ' + deckName(me)),
+      cur ? h('span', {class: 'tag now'}, 'ターン中') : h('span', {class: 'tag'}, S.control[me] === 'ai' ? 'AI' : '自分'),
+      h('span', {class: 'use'}, cur ? [h('span', null, pl.played_artist ? '登場済' : '登場まだ'), h('span', {class: 'more'}, 'Song ' + pl.songs_this_turn), h('span', {class: 'more'}, 'Magic ' + pl.magic_this_turn)] : null),
+      h('span', {class: 'vol'}, h('span', {class: 'lb'}, 'VOL'), seg, h('b', null, pl.vol), h('small', null, '/' + pl.target))),
+    h('div', {class: 'l cnt'}, h('span', {class: 'ms'}, ['a', 'b', 'o'].map(k => h('span', {class: 'm m' + k + (pl.mana[k] ? '' : ' zero')}, h('i', null, MANA[k]), h('b', null, pl.mana[k])))),
+      ct('ノイズ', pl.noise_n, pl.noise_n >= ncap ? 'full' : ''), ct('山札', pl.deck_n), ct('手札', pl.hand_n), ct('トラッシュ', pl.trash.length, usable ? 'us' : '')));
+}
+function stage(pl, cls) {
+  const box = h('div', {class: 'stg ' + cls}), me = pl.idx;
+  pl.stage.forEach((a, i) => {
+    const s = h('div', {class: 's' + (i === 2 ? ' ce' : '')});
+    if (!a) {
+      const os = ofSlot(i, me), one = os.length === 1 && S.q && !isAct(S.q) && !S.q.multi;      // a question about places: one tap answers
+      s.append(os.length && S.status !== 'busy' ? frame(h('button', {class: 'no', 'data-key': one ? os[0].key : null, 'aria-label': POS[i] + ' 空き', onclick: one ? choose(os[0]) : tap(os, {k: 'slot', p: me, i})}, POS[i]), os) : h('span', {class: 'no'}, POS[i]));
+    } else {
+      const c = info(a.code), os = ofArt(a, i, me), att = [a.equip, a.equip2].filter(Boolean).map(e => h('span', {class: 'at eq'}, nameOf(e))).concat(a.songs.length ? h('span', {class: 'sgs'}, a.songs.map(g => h('span', {class: 'at sg'}, '♪' + nameOf(g)))) : []);
+      s.append(frame(h('button', {class: 't c' + colOf(c) + (a.active ? '' : ' sb') + (att.length ? ' has' : ''), onclick: tap(os, {k: 'card', code: a.code, uid: a.uid})},
+        h('span', {class: 'tp'}, h('span', {class: 'pl'}, POS[i]), h('span', {class: 'st'}, a.active ? 'Active' : a.songs.length ? 'Song済' : 'Standby')),
+        h('span', {class: 'nm'}, nameOf(a.code)), h('span', {class: 'ep'}, epOf(a.code)), h('span', {class: 'sp'}), att), os));
+    }
+    box.append(s);
+  });
+  return box;
+}
+function directions(pl, cls) {
+  const n = pl.dirs.length, box = h('div', {class: 'drs ' + cls + (n > 5 ? ' six' : '')});
+  for (let i = 0; i < Math.max(5, n); i++) {
+    const d = pl.dirs[i];
+    if (!d) { box.append(h('span', {class: 'd none'})); continue; }
+    const os = ofDir(d);
+    box.append(frame(h('button', {class: 'd' + (d.used ? ' used' : ''), onclick: tap(os, {k: 'card', code: d.code, dir: d.uid, p: pl.idx})}, h('span', null, (d.used ? '済 ' : '') + nameOf(d.code))), os));
+  }
+  return box;
+}
+function hand(pl, cls, show) {                 // all of it in view: more cards stand in more, lower rows; only a very large hand scrolls (fit)
+  const n = pl.hand_n, wide = side && n > 2 * Math.floor((root.clientWidth / zoom() - 345) / 36), box = h('div', {class: 'hnd ' + cls + (n > 5 ? ' many' : '') + (side && n > 7 ? ' lots' : '') + (wide ? ' scx' : ''), 'data-hand': pl.idx});
+  if (!wide && (side ? n > 7 : n > 15)) box.style.gridTemplateColumns = 'repeat(' + (side ? Math.ceil(n / 2) : 6) + ', minmax(0, 1fr))';
+  if (show && pl.hand) sortHand(pl.hand).forEach(code => { const os = ofHand(code, pl.idx); box.append(frame(cardEl(code, tap(os, {k: 'card', code, hand: 1, p: pl.idx})), os)); });
+  else for (let i = 0; i < n; i++) box.append(h('span', {class: 'bk'}));
+  if (!n) box.append(h('span', {class: 'nohand'}, '手札なし'));
+  return box;
+}
+function freshLines() {                        // how many lines of the log the person has not seen (none after a record was opened)
+  const from = logSeen || !S.history.some(e => e.by === 'human' || e.by === 'auto') ? logSeen : S.log.length;
+  return {from, n: S.log.slice(from).filter(x => !x.includes('--- ')).length};
+}
+function ticker() {
+  const l = S.log.filter(x => !/^T\d+ ---|mulligans/.test(x)), n = freshLines().n;
+  return h('button', {class: 'tick', onclick: only({k: 'log'})}, n > 1 ? h('span', {class: 'nw'}, '新 ' + n) : null,
+    h('span', {class: 'x'}, l.length ? logLine(l[l.length - 1]).replace(/^T\d+ /, '') : 'まだ何も起きていません'), h('span', {class: 'go'}, 'ログ ▸'));
+}
+
+// ---------------------------------------------------------------- the choices as rows: one row for one thing to do, the five places in five columns
+const GNAME = {play: '登場', evolve: '登場', sing: 'Song', ability: '能力', equip_ab: '装備の能力', trash_ab: 'トラッシュ', magic: 'Magic', equip: '装備', place: '設置', use: 'Direction'};
+const withTitle = code => [nameOf(code), epOf(code) ? h('small', null, '　' + epOf(code)) : null];
+function actions(os) {                         // os: all the actions, or those of one card
+  const pl = S.board.players[S.q.p], out = [], where = uid => pl.stage.findIndex(a => a && a.uid === uid), artAt = i => pl.stage[i] ? nameOf(pl.stage[i].code) : '空き';
+  const row = (g, title, kids, cls) => out.push(h('div', {class: 'gr'}, h('h4', null, h('span', {class: 'gt ' + g}, GNAME[g]), h('span', null, title)), h('div', {class: 'ch ' + cls}, kids)));
+  const five = (list, at, text) => POS.map((p, i) => {
+    const here = list.filter(o => at(o) === i);
+    return here.length ? h('div', {class: 'stack'}, here.map(o => K(o, 'o', p, h('small', null, text(o, i))))) : h('span', {class: 'o off'}, '');
+  });
+  const codes = a => [...new Set(os.filter(o => o.ref && o.ref.act === a).map(o => o.ref.code))], of = (a, code) => os.filter(o => o.ref && o.ref.act === a && (code == null || o.ref.code === code));
+  for (const a of ['play', 'evolve']) for (const code of codes(a))
+    row(a, [withTitle(code), ' を出す場所'], five(of(a, code), o => o.ref.slot, (o, i) => a === 'evolve' ? [(o.ref.uids || []).map(u => POS[where(u)]).join('') + 'を', h('br'), 'トラッシュ'] : o.ref.mode === 'replace' ? [artAt(i), h('br'), 'と入替'] : o.ref.mode ? [artAt(i), h('br'), 'を横へ'] : '空き'), 'five');
+  for (const code of codes('sing')) row('sing', [withTitle(code), ' を使うArtist'], five(of('sing', code), o => where(o.ref.uid), (o, i) => artAt(i)), 'five');
+  if (of('ability').length) row('ability', '特殊能力を使うArtist', five(of('ability'), o => where(o.ref.uid), (o, i) => artAt(i)), 'five');
+  for (const code of codes('equip')) row('equip', [withTitle(code), ' を付けるArtist'], five(of('equip', code), o => where(o.ref.uid), (o, i) => artAt(i)), 'five');
+  if (of('equip_ab').length) row('equip_ab', '装備Magicの能力を使うArtist', five(of('equip_ab'), o => where(o.ref.uid), (o, i) => [pl.stage[i].equip, pl.stage[i].equip2].filter(Boolean).map(nameOf).join('・')), 'five');
+  const dirOf = o => { const d = pl.dirs.find(x => x.uid === o.ref.uid); return d ? d.code : null; };
+  for (const [a, title] of [['trash_ab', 'トラッシュから使用する'], ['magic', 'Magicを使用する'], ['use', 'Directionを使用する'], ['place', 'Directionを設置する']])
+    if (of(a).length) row(a, title, of(a).map(o => { const code = a === 'use' ? dirOf(o) : o.ref.code; return K(o, 'o', code ? [h('span', null, nameOf(code)), epOf(code) ? h('small', null, epOf(code)) : null] : plain(o.label)); }), 'two');
+  const rest = os.filter(o => !(o.ref && GNAME[o.ref.act]) && o.key !== 'end');
+  if (rest.length) out.push(h('div', {class: 'gr'}, h('div', {class: 'ch one'}, rest.map(o => K(o, 'o', plain(o.label))))));
+  return out;
+}
+// two Artists change places (BS-18): the engine's preview shows a whole stage before and after, here only the two that move
+function changed(o) {
+  const m = /^選択肢 \d+：P\d ステージ：([^；]*) → ([^；]*)$/.exec(o.label);
+  if (!m) return '';
+  const x = m[1].split(' '), y = m[2].split(' '), d = x.map((v, i) => i).filter(i => x[i] !== y[i]);
+  return d.length === 2 && x[d[0]] === y[d[1]] && x[d[1]] === y[d[0]] ? d.map(i => POS[i] + (x[i] === '－' ? '空き' : plain(x[i]))).join(' ⇄ ') : '';
+}
+// the words of one option on a button of its own (the sheet of a card, a place): what it does, with the card it is about left out or named
+function words(o, about) {
+  const r = o.ref || {}, pl = S.board.players[r.p == null ? S.q.p : r.p], f = r.uid == null ? null : findArt(r.uid), q = S.q;
+  const who = f ? POS[f.i] + nameOf(f.a.code) : '';
+  const card = r.code ? [nameOf(r.code), epOf(r.code) ? h('small', null, epOf(r.code)) : null] : null;
+  if (isAct(q)) {
+    if (r.act === 'ability') return '特殊能力を使用する';
+    if (r.act === 'equip_ab') return '装備Magicの能力を使用する';
+    if (r.act === 'use') return 'このDirectionを使用する';
+    if (r.act === 'place') return 'このDirectionを設置する';
+    if (r.act === 'magic') return 'このMagicを使用する';
+    if (r.act === 'trash_ab') return 'トラッシュから使用する';
+    if (r.act === 'sing') return about === 'art' ? [h('span', null, 'Song「' + nameOf(r.code) + '」を使用する', epOf(r.code) ? h('small', null, epOf(r.code)) : null)] : who + ' で使用する';
+    if (r.act === 'equip') return about === 'art' ? '「' + nameOf(r.code) + '」を付ける' : who + ' に付ける';
+    if (r.act === 'play' || r.act === 'evolve') {
+      const old = pl.stage[r.slot], on = r.act === 'evolve' ? (r.uids || []).map(u => { const x = findArt(u); return x ? POS[x.i] + nameOf(x.a.code) : '?'; }).join('、') + ' をトラッシュ'
+        : r.mode === 'replace' ? (old ? nameOf(old.code) : '') + ' と入れ替え' : r.mode ? (old ? nameOf(old.code) : '') + ' は横へずれる' : '';
+      return [h('span', null, about === 'hand' ? POS[r.slot] + ' に出す' : '「' + nameOf(r.code) + '」を ' + POS[r.slot] + ' に出す', h('small', null, [about === 'hand' ? '' : epOf(r.code), on].filter(Boolean).join('　')))];
+    }
+  }
+  if (r.t === 'swap') {
+    const a = pl.stage[r.i], b = pl.stage[r.j], t = (x, i) => POS[i] + (x ? nameOf(x.code) : '空き');
+    return about === 'art' ? null : [h('span', null, t(a, r.i) + ' ⇄ ' + t(b, r.j), a && b && nameOf(a.code) === nameOf(b.code) ? h('small', null, epOf(a.code) + ' ⇄ ' + epOf(b.code)) : null)];
+  }
+  if (r.t === 'art' && f) return about === 'art' ? 'このArtistを選ぶ' : [h('span', null, 'P' + f.p + ' ' + who, h('small', null, [epOf(f.a.code), f.a.active ? 'Active' : 'Standby', [f.a.equip, f.a.equip2].filter(Boolean).map(nameOf).join('・')].filter(Boolean).join('　')))];
+  if (about && (r.t === 'hand' || r.t === 'card' || r.t === 'trash')) return 'このカードを選ぶ';
+  if (about && r.t === 'dir') return 'このDirectionを選ぶ';
+  if (about && r.t === 'slot') return /^insert/.test(o.key) ? plain(o.label) : 'ここを選ぶ';
+  if (card && !about) return h('span', null, card);
+  return changed(o) || plain(o.label).replace(/^選択肢 (\d+)：/, '$1　');
+}
+// every option of a question that is not 「行動を選ぶ」, as a list: a row answers (or is picked), the button beside it opens the card
+function rows(os) {
+  const q = S.q;
+  return h('div', null, os.map(o => {
+    const r = o.ref || {}, f = r.uid == null ? null : findArt(r.uid), d = r.t === 'dir' ? S.board.players.flatMap(p => p.dirs).find(x => x.uid === r.uid) : null;
+    const code = r.code || (r.t === 'art' && f ? f.a.code : d ? d.code : null), i = picks.indexOf(o.key);
+    return h('div', {class: 'li'}, h('button', {class: 'o' + (i >= 0 ? ' pick' : ''), 'data-key': o.key, onclick: choose(o)}, q.multi ? h('span', {class: 'mk'}, i < 0 ? '' : q.ordered ? i + 1 : '✓') : null,
+      code ? h('span', {class: 'kd ' + info(code).kind}, info(code).kind) : null, h('span', {class: 'w'}, words(o))),
+      code ? B('', open({k: 'card', code, uid: f ? f.a.uid : null, look: 1}), '説明') : null);
+  }));
+}
+
+// ---------------------------------------------------------------- the decision: the question and large buttons
+const wide = s => [...String(s)].reduce((n, c) => n + (c.charCodeAt(0) < 0x2e80 ? .56 : 1), 0);
+// how the options stand in w pixels: {cls, cols} side by side, or null when they do not fit in two lines each
+function fits(labels, w) {
+  const n = labels.length;
+  for (const k of new Set(side ? [n, Math.ceil(n / 2), Math.ceil(n / 3)] : n > 3 ? [n, Math.ceil(n / 2)] : [n])) for (const [cls, fs] of [['', 14.5], ['tight', 12.5]]) {
+    const room = (w - 6 * (k - 1)) / k - 14;
+    if (room >= 24 && labels.every(s => wide(s) * fs <= room || (wide(s) * fs <= room * 1.6 && room >= 60))) return {cls, cols: k};
+  }
+  return null;
+}
+const shortLabel = o => { const r = o.ref || {}; return r.t === 'noise' ? (r.i + 1) + '枚目' : changed(o) || plain(o.label); };
+function pickName(q, os) {
+  const t = new Set(os.map(o => (o.ref || {}).t));
+  const what = t.size === 1 && {art: 'Artistを', card: 'カードを', hand: '手札から', dir: 'Directionを', slot: '場所を', swap: '入れ替えを'}[[...t][0]];
+  return what ? [what, h('wbr'), '選ぶ'] : '選ぶ';
+}
+function decision() {
+  const el = h('div', {class: 'ac'}), q = S.q;
+  const bar = (...k) => h('div', {class: 'bt'}, k), log = () => B('sm', only({k: 'log'}), 'ログ');
+  if (S.status === 'busy' || (!q && S.status !== 'over')) {
+    el.append(h('div', {class: 'q busy'}, h('span', {class: 'x'}, S.error ? plain(S.error) : msg || '考えています…')));
+    if (S.error) el.append(bar(log(), B('w', () => goBack(), '一手戻す'), B('w', () => newDlg(), '新しい対局')));
+    if (barH) el.style.minHeight = barH + 'px';
+    return el;
+  }
+  const warn = [S.error, ...(S.warnings || []).map(w => '注意：' + w), S.mismatch ? 'デッキAIの決定が記録と ' + S.mismatch + ' 件違いましたが、記録のとおりに進めました。' : ''].filter(Boolean).map(plain);
+  if (warn.length) el.append(h('button', {class: 'er' + (S.error ? '' : ' mild'), onclick: only({k: 'warn', t: warn})}, warn.join('　')));
+  if (S.status === 'over') {
+    const r = S.result || {}, won = r.winner === 0 || r.winner === 1;
+    el.append(h('button', {class: 'q', onclick: only({k: 'over'})}, h('span', {class: 'x'}, h('span', {class: 'win'}, won ? 'P' + r.winner + ' ' + deckName(r.winner) + ' の勝ち' : '引き分け'), '（' + (REASON[r.reason] || r.reason || '') + '）　全 ' + r.turns + ' ターン　VOL ' + (r.vol || []).join(' : '))),
+      bar(log(), B('w', () => goBack(), '一手戻す'), B('go w', () => newDlg(), '新しい対局')));
+    return el;
+  }
+  el.append(h('button', {class: 'q', onclick: only({k: 'ask'})}, h('span', {class: 'by n' + q.p}, deckName(q.p) + ' が決める'), h('span', {class: 'x'}, plain(q.prompt))));
+  const optCards = q.options.filter(o => o.ref && o.ref.t === 'card'), shown = (q.shown || []).slice(), room = side ? 4 : 5;
+  const seen = shown.length && !q.assign && !optCards.length ? shown : [];            // cards that the effect shows and that are not the choices
+  if (seen.length && seen.length <= room) el.append(h('div', {class: 'shw'}, seen.map(c => cardEl(c, only({k: 'card', code: c, look: 1})))));
+  const ai = q.can_auto ? B('sm', () => { stack = []; answer('__auto__'); }, 'AIに', h('br'), '任せる') : null;
+  const cause = q.cause && !isAct(q) ? B('sm', only({k: 'card', code: q.cause, look: 1}), side ? ['カード', h('br'), 'の説明'] : ['カードの', h('br'), '説明']) : null;
+  const see = seen.length > room ? B('sm', only({k: 'seen', t: seen}), '見えた', h('br'), 'カード') : null;
+  const minis = (...k) => h('div', {class: 'two2'}, k);
+  const hot = (n, text, o) => B('hot', only(o), h('span', {class: 'ht'}, text), h('span', {class: 'n'}, n));
+  if (isAct(q)) {
+    const n = q.options.length - 1, end = q.options.find(o => o.key === 'end'), E = end ? K(end, 'b go', side ? 'ターン終了' : ['ターン', h('br'), '終了']) : null;
+    const list = hot(n, 'できること', {k: 'acts'});
+    if (!n) list.disabled = true;
+    el.append(side ? bar(list, E, minis(log(), ai)) : bar(log(), ai, list, E));
+    return el;
+  }
+  if (q.assign) {
+    const list = hot(q.assign.cards.length, ['行き先を', h('wbr'), '決める'], {k: 'assign'});
+    el.append(side ? bar(list, minis(log(), ai, cause)) : bar(log(), ai, cause, list));
+    return el;
+  }
+  const none = q.options.filter(isNone), real = q.options.filter(o => !isNone(o)), w = side ? 160 : (ph ? ph.clientWidth : 390) - 30;
+  if (q.multi) {
+    const need = q.lo === q.hi ? q.lo : q.lo + '〜' + q.hi, list = hot(picks.length + '/' + q.hi, pickName(q, real), {k: 'pick'});
+    const ok = h('button', {class: 'b go okb', disabled: !ready(), onclick: ev => { stop(ev); send(picks.slice()); }}, '決定', side ? null : h('br'), h('small', null, need + (side ? ' 枚選ぶ' : ' 枚')));
+    el.append(side ? bar(list, ok, minis(log(), ai, cause)) : bar(ai && cause ? null : log(), ai, cause, list, ok));        // (the line of the last move opens the log too)
+    return el;
+  }
+  // a few short choices stand in the bar itself; the others open from one button (and from the cards on the table)
+  const all = q.options, text = all.map(shortLabel), yes = i => all[i].key === 'yes' || all.length === 1;
+  const small = [ai, cause, see].filter(Boolean), used = (side ? 0 : small.length * 74);
+  const direct = !real.some(o => o.ref && ['art', 'card', 'hand', 'dir', 'swap', 'trash'].includes(o.ref.t));
+  const beside = direct && !side ? fits(text, w - used) : null, own = direct ? fits(text, w) : null;
+  const btn = (o, i, cls) => K(o, 'b w ' + cls + (yes(i) ? ' go' : ''), text[i]);
+  if (beside && beside.cols === all.length) el.append(bar(small, all.map((o, i) => btn(o, i, beside.cls))));
+  else if (own) {
+    const g = h('div', {class: 'bt grid', style: 'grid-template-columns:repeat(' + own.cols + ',minmax(0,1fr))'}, all.map((o, i) => btn(o, i, own.cls)));
+    if (own.cols > 1 && all.length % own.cols === 1) g.lastChild.style.gridColumn = '1 / -1';
+    const s = small.length ? (side ? minis(small) : bar(log(), small)) : null;
+    el.append(side ? bar(g, s) : s || '', side ? '' : g);
+  } else if (direct && !side && !low && all.length <= 3 && text.every(s => wide(s) <= 52)) {
+    el.append(bar(log(), small), h('div', {class: 'bt grid', style: 'grid-template-columns:minmax(0,1fr)'}, all.map((o, i) => btn(o, i, 'tight'))));
+  } else {
+    const list = real.length ? hot(real.length, pickName(q, real), {k: 'pick'}) : null, no = none.map(o => K(o, 'b w ' + (wide(shortLabel(o)) > 4 ? 'tight' : '') + (real.length ? '' : ' go'), shortLabel(o)));
+    el.append(side ? bar(list, no, small.length ? minis(small) : null) : bar(small, list, no));
+  }
+  return el;
+}
+
+// ---------------------------------------------------------------- what opens over the table
+function sheet(title, small, body, o) {
+  o = o || {};
+  return h('div', {class: 'ov', onclick: only(null)}, h('div', {class: 'sh' + (o.tall ? ' tall' : ''), role: 'dialog', onclick: stop},
+    h('header', null, stack.length > 1 ? h('button', {class: 'cl bkb', onclick: back}, '戻る') : null, o.tabs || h('h3', null, title, small ? h('small', null, small) : null), h('button', {class: 'cl', onclick: only(null)}, '閉じる')),
+    h('div', {class: 'bd'}, body), o.foot && o.foot.filter(Boolean).length ? h('div', {class: 'ft'}, o.foot) : null));
+}
+const sub = (...t) => h('div', {class: 'sub'}, t);
+function cardText2(code) {                     // what the card says: the chips and the text
+  const c = info(code);
+  return [h('div', {class: 'chs'}, h('span', null, KIND[c.kind] || c.kind), c.type ? h('span', null, c.type) : null, c.link ? h('span', null, 'リンクタグ：' + c.link) : null,
+    c.bonus ? h('span', null, '登場時 ', dots(c.bonus[0] === 'vol' ? null : c.bonus), c.bonus[0] === 'vol' ? 'VOL' : ' 魔力' + MANA[c.bonus[0]], '＋' + c.bonus[1]) : null),
+    (c.text || []).length || (c.effects || []).length ? h('div', {class: 'pr'}, cardText(code)) : null];
+}
+function cardSheet(o) {
+  const c = info(o.code), f = o.uid != null ? findArt(o.uid) : null, a = f && f.a, about = a ? 'art' : o.hand ? 'hand' : 'card', q = S.q;
+  const own = q && S.status === 'ask' && !o.look ? (a ? ofArt(a, f.i, f.p) : o.dir != null ? ofDir({uid: o.dir}) : o.hand ? ofHand(o.code, o.p) : o.trash != null ? ofTrash(o.code, o.trash) : q.options.filter(x => x.key === o.key)) : [];
+  const places = about === 'hand' && q && isAct(q) && own.length > 1;                 // the five places of a card in the hand: five columns
+  const swaps = own.filter(x => x.ref && x.ref.t === 'swap'), here = a && q && isAct(q) ? own.filter(x => x.ref.act === 'play' || x.ref.act === 'evolve') : [], mine = own.filter(x => !here.includes(x));
+  const body = [mine.length ? (places ? h('div', {class: 'do'}, actions(own)) : h('div', {class: 'do'}, mine.filter(x => !swaps.includes(x)).map(x => K(x, 'b', words(x, about))),
+    swaps.map(x => { const j = x.ref.i === f.i ? x.ref.j : x.ref.i, t = S.board.players[f.p].stage[j]; return K(x, 'b', h('span', null, POS[j] + (t ? nameOf(t.code) : '空き') + ' と入れ替える', t && epOf(t.code) ? h('small', null, epOf(t.code)) : null)); }))) : null,
+    cardText2(o.code)];
+  if (here.length) body.push(sub('手札からこの場所に出せるカード'), h('div', {class: 'do alt'}, here.map(x => K(x, 'b', words(x, about)))));
+  for (const e of a ? [a.equip, a.equip2].filter(Boolean) : []) body.push(sub('装備しているカード'), h('div', {class: 'att2'}, h('b', null, nameOf(e)), cardText2(e)));
+  for (const g of a ? a.songs : []) body.push(sub('使用したSong' + (a.psongs.includes(g) ? '（相手のターン終了まで残る）' : '')), h('div', {class: 'att2'}, h('b', null, nameOf(g)), cardText2(g)));
+  body.push(faq(c), ...(a ? [a.equip, a.equip2].concat(a.songs).filter(Boolean).map(e => faq(info(e), 1)) : []));
+  return sheet(shortName(c.name), [epOf(o.code), o.code, a ? 'P' + f.p + ' の ' + POS[f.i] + '　' + (a.active ? 'Active' : 'Standby') : ''].filter(Boolean).join('　'), body);
+}
+function faq(c, name) {
+  const n = (c.faq || []).length;
+  if (name && !n) return null;
+  return h('details', null, h('summary', null, (name ? shortName(c.name) + ' の' : '') + '公式Q&A（' + n + '）'), h('div', null, n ? c.faq.map(x => h('div', {class: 'fq'}, h('b', null, 'Q　' + fix(x.q)), 'A　' + fix(x.a), x.date ? h('small', null, x.date) : null)) : 'このカードの公式Q&Aはありません。'));
+}
+function pickSheet() {                         // the choices of a question: cards as tiles, the rest as rows
+  const q = S.q, none = q.options.filter(isNone), real = q.options.filter(o => !isNone(o)), cards = real.filter(o => o.ref && (o.ref.t === 'card' || o.ref.t === 'hand'));
+  const body = [h('div', {class: 'qs'}, bare(q.prompt))], foot = [];
+  if (!q.multi && real.length && real.every(o => !(o.ref || {}).t && wide(shortLabel(o)) <= 3)) body.push(h('div', {class: 'ch six'}, real.map(o => K(o, 'o', shortLabel(o)))));      // numbers
+  else if (q.multi || cards.length !== real.length) body.push(rows(real));
+  else body.push(h('div', {class: 'cds'}, real.map(o => frame(Object.assign(cardEl(o.ref.code, open({k: 'card', code: o.ref.code, key: o.key}))), [o]))));
+  const shown = q.shown || [], codes = cards.map(o => o.ref.code);
+  if (shown.length && (shown.length !== codes.length || shown.some(c => !codes.includes(c)))) body.push(sub('この効果で見えているカード（全 ' + shown.length + ' 枚）'), h('div', {class: 'cds'}, shown.map(c => cardEl(c, open({k: 'card', code: c, look: 1})))));
+  if (q.multi) {
+    const need = q.lo === q.hi ? q.lo : q.lo + '〜' + q.hi;
+    foot.push(picks.length ? B('w', ev => { stop(ev); picks = []; draw(); }, '選び直す') : null, h('button', {class: 'b go w okb', disabled: !ready(), onclick: ev => { stop(ev); send(picks.slice()); }}, '決定（' + picks.length + '／' + need + '）'));
+  } else foot.push(...none.map(o => K(o, 'b w', shortLabel(o))));
+  return sheet(pickName(q, real), q.multi ? (q.ordered ? '選んだ順になります' : '選んでから「決定」') : cards.length === real.length ? '押すと説明と「選ぶ」が出ます' : '押すとすぐ決まります', body, {foot});
+}
+function assignSheet() {                       // one form for several decisions about the same looked-at cards
+  const q = S.q, st = assignInfo(q);
+  const body = [h('div', {class: 'qs'}, plain(st.A.title)), st.A.cards.map((c, i) => h('div', {class: 'as'}, cardEl(c.code, open({k: 'card', code: c.code, look: 1})),
+    h('div', {class: 'ch'}, st.A.slots.map(s => h('button', {class: 'o' + (st.slotOf(i) === s.id ? ' pick' : ''), 'data-slot': s.id, onclick: ev => { stop(ev); setAssign(i, s.id); }}, plain(s.label))))))];
+  const go = ev => {
+    stop(ev);
+    const keyOf = id => st.A.cards[st.idxOf(id)[0]].key, more = {};
+    st.lim.slice(1).forEach(s => { more[s.id] = keyOf(s.id); });
+    send(keyOf(st.lim[0].id), Object.keys(more).length ? more : null);
+  };
+  return sheet('行き先を決める', '1 枚ずつ行き先を選んで「決定」', body, {tall: 1, foot: [Object.keys(assignPick).length ? B('w', ev => { stop(ev); assignPick = {}; draw(); }, '選び直す') : null,
+    h('button', {class: 'b go w okb', disabled: !st.ok, onclick: go}, '決定')]});
+}
+function playerSheet(p) {
+  const pl = S.board.players[p], d = S.decks[p], viewer = S.q ? S.q.p : bottomOf(), show = (!prefs.hide || p === viewer) && pl.hand, can = S.status === 'ask', cap = pl.cap || {a: 5, b: 5, o: 5};
+  const trash = pl.trash.slice().reverse(), use = can ? trash.filter(c => ofTrash(c, p).length).length : 0;
+  return sheet('P' + p + ' ' + deckName(p), d.title, [h('div', {class: 'chs'}, h('span', null, 'このターンの登場：' + (pl.played_artist ? '済' : 'まだ')), h('span', null, 'Song ' + pl.songs_this_turn), h('span', null, 'Magic ' + pl.magic_this_turn),
+    h('span', null, 'LIMITED ' + (pl.limited === false ? 'なし' : pl.limited_used ? '使用済' : '未使用')), h('span', null, '魔力の上限 α' + cap.a + ' β' + cap.b + ' Ω' + cap.o), h('span', null, 'ノイズの上限 ' + (pl.noise_cap == null ? 5 : pl.noise_cap)), S.board.first === p ? h('span', null, '先攻') : null),
+    sub('手札（' + pl.hand_n + '）' + (show ? '' : '　非表示')), show ? h('div', {class: 'cds'}, sortHand(pl.hand).map(c => { const os = can ? ofHand(c, p) : []; return frame(cardEl(c, open({k: 'card', code: c, hand: 1, p})), os); })) : null,
+    sub('トラッシュ（' + pl.trash.length + '）　新しい順' + (use ? '　枠のあるカードは使用できます' : '')),
+    h('div', {class: 'cds'}, trash.map(c => frame(cardEl(c, open({k: 'card', code: c, trash: p})), can ? ofTrash(c, p) : [])))], {tall: 1});
+}
+function logSheet() {
+  const tabs = h('div', {class: 'tb'}, [['log', '対局のログ'], ['hist', '自分の操作']].map(([t, n]) => h('button', {class: tabLog === t ? 'on' : '', onclick: ev => { stop(ev); tabLog = t; lastSheet = null; draw(); }}, n)));
+  let body;
+  if (tabLog === 'log') {
+    const from = freshLines().from, names = S.board.players.map(p => p.name);
+    body = S.log.map((ln, i) => {
+      const s = logLine(ln), m = /^T(\d+) --- (\S+) の (\d+) ターン目：(.*)$/.exec(s);
+      if (m) return h('div', {class: 'lg turn', 'data-new': i >= from ? 1 : null}, 'T' + m[1] + '　' + m[2] + ' のターン', h('small', null, m[4].replace(/　+/g, '　')));
+      const p = names[0] === names[1] ? -1 : names.findIndex(x => ln.replace(/^T\d+ /, '').startsWith(x + ' '));
+      return h('div', {class: 'lg' + (p >= 0 ? ' n' + p : '') + (i >= from ? ' new' : ''), 'data-new': i >= from ? 1 : null}, s.replace(/^T\d+ /, ''));
+    });
+    if (!body.length) body = [h('div', {class: 'qs'}, 'まだ何も起きていません。')];
+  } else {
+    const mine = S.history.filter(e => e.by === 'human' || e.by === 'auto').reverse();
+    body = mine.length ? mine.map(e => h('div', {class: 'hs'}, h('div', null, h('small', null, 'T' + e.t + '　P' + e.p + (e.by === 'auto' ? '　AIに任せた' : '') + '　' + plain(e.prompt || '')), '→ ' + plain(e.label), e.note ? h('div', {class: 'nt'}, 'メモ：' + e.note) : null),
+      B('', ev => { stop(ev); goBack(e.n); }, 'ここに', h('br'), '戻る'))) : [h('div', {class: 'qs'}, 'まだ決定がありません。')];
+  }
+  return sheet('', '', body, {tall: 1, tabs});
+}
+function menuSheet() {
+  const row = (l, r, on, dis) => h('button', {class: 'b', disabled: dis, onclick: ev => { stop(ev); on(); }}, l, r ? h('small', null, r) : null), can = S && S.history && S.history.some(e => e.by === 'human' || e.by === 'auto');
+  const tabs = (key, list, on) => h('div', {class: 'tb' + (list.length > 3 ? ' sq' : '')}, list.map(([v, t]) => h('button', {class: prefs[key] === v ? 'on' : '', onclick: ev => { stop(ev); prefs[key] = v; save(); on(); }}, t)));
+  const sync = () => { $('cHide').checked = prefs.hide; $('sView').value = prefs.view; $('sLayout').value = prefs.layout; };
+  if (!['phone', 'pc'].includes(prefs.layout)) prefs.layout = 'auto';
+  const name = S && S.file ? baseName(S.file) : '';
+  return sheet('メニュー', 'BeMaster・非公式のファンツール', h('div', {class: 'mn'},
+    h('div', {class: 'pair'}, h('button', {class: 'b mid', onclick: ev => { stop(ev); stack = []; draw(); newDlg(); }}, '新しい対局'), h('button', {class: 'b mid', onclick: ev => { stop(ev); stack = []; draw(); loadDlg(); }}, '記録を開く')),
+    row('一手戻す', '', () => goBack(), !can),
+    row('相手の手札を隠す', prefs.hide ? 'オン' : 'オフ', () => { prefs.hide = !prefs.hide; save(); sync(); draw(); }),
+    h('div', {class: 'lbl'}, '下に表示する側'), tabs('view', [['decider', '決定中のプレイヤー'], ['turn', 'ターンプレイヤー'], ['p0', 'P0 に固定'], ['p1', 'P1 に固定']], () => { sync(); draw(); }),
+    h('div', {class: 'lbl'}, '画面'), tabs('layout', [['auto', '自動'], ['phone', 'スマホ用'], ['pc', 'パソコン用']], () => { sync(); setLayout(); draw(); }),
+    h('p', null, (window.BM_CONFIG && BM_CONFIG.notice) || ''), S && S.board ? h('p', null, '乱数の種 ' + S.seed + (name ? '　記録 ' + name : '')) : null));
+}
+function topSheet() {
+  const o = stack[stack.length - 1];
+  if (!o) return null;
+  if (o.k === 'menu') return menuSheet();
+  if (!S || !S.board) return null;
+  if (o.k === 'card') return cardSheet(o);
+  if (o.k === 'player') return playerSheet(o.p);
+  if (o.k === 'log') return logSheet();
+  if (o.k === 'seen') return sheet('見えたカード', o.t.length + ' 枚', h('div', {class: 'cds'}, o.t.map(c => cardEl(c, open({k: 'card', code: c, look: 1})))));
+  if (o.k === 'warn') return sheet('お知らせ', '', h('div', {class: 'pr'}, o.t.join('\n\n')));
+  if (o.k === 'dice') { const d = S.board.dice; return sheet('サイコロ（ダイス）', '', h('div', {class: 'qs'}, d ? '最後に振った目は ' + d.n + '（P' + d.p + ' ' + deckName(d.p) + '、T' + d.t + '）。この対局で ' + S.board.dice_n + ' 回振りました。' : 'この対局ではまだ振っていません。')); }
+  if (o.k === 'over' && S.result) return sheet('対局終了', '', [h('div', {class: 'qs'}, winText(S.result)), h('div', {class: 'qs'}, '記録は保存しました。「一手戻す」か、「ログ」の「自分の操作」で戻りたいところを選ぶと、そこから打ち直せます（新しい記録になり、この対局の記録は書き換えません）。')]);
+  const q = S.q;
+  if (!q) return null;
+  if (o.k === 'acts') return sheet('できること', '押すとすぐ決まります', actions(q.options), {foot: [q.can_auto ? B('w', () => { stack = []; answer('__auto__'); }, 'この決定をAIに任せる') : null, ...q.options.filter(x => x.key === 'end').map(x => K(x, 'b go w', 'ターン終了'))]});
+  if (o.k === 'pick') return pickSheet();
+  if (o.k === 'assign' && q.assign) return assignSheet();
+  if (o.k === 'slot') return sheet('P' + o.p + ' の ' + POS[o.i], '', h('div', {class: 'do'}, ofSlot(o.i, o.p).map(x => K(x, 'b', words(x, 'slot')))));
+  if (o.k === 'ask') return sheet('P' + q.p + ' ' + deckName(q.p) + ' が決める', q.n + ' 件目の決定', [h('div', {class: 'qs'}, plain(q.prompt)), (q.shown || []).length ? [sub('この効果で見えているカード'), h('div', {class: 'cds'}, q.shown.map(c => cardEl(c, open({k: 'card', code: c, look: 1}))))] : null,
+    q.cause ? [sub('この効果のカード'), h('div', {class: 'att2'}, h('b', null, withTitle(q.cause)), cardText2(q.cause)), faq(info(q.cause))] : null]);
+  return null;
+}
+
+// ---------------------------------------------------------------- the page
+function start() {                             // no game on the page
+  const busy = S && S.status === 'busy';
+  return h('div', {class: 'st0'}, h('h2', null, (window.BM_CONFIG && BM_CONFIG.title) || 'BeMaster'), h('p', null, S && S.error ? plain(S.error) : busy ? '対局を準備中…' : 'まだ対局がありません。'),
+    busy ? null : [B('go', () => newDlg(), '新しい対局'), B('', () => loadDlg(), '記録を開く'), B('', only({k: 'menu'}), 'メニュー')], h('p', null, (window.BM_CONFIG && BM_CONFIG.notice) || ''));
+}
+function table() {
+  const b = S.board, bot = bottomOf(), top = 1 - bot, viewer = S.q ? S.q.p : bot, show = i => !prefs.hide || i === viewer, A = b.players[top], Z = b.players[bot];
+  return [header(), side ? [h('div', {class: 'tbx'}, h('b', null, 'T' + b.turn), h('span', {class: 'c' + b.cur}, turnText())), h('span', {class: 'uno'}, 'BeMaster・非公式のファンツール')] : null,
+    counters(A, 'i1'), directions(A, 'd1'), stage(A, 's1'), ticker(), stage(Z, 's0'), directions(Z, 'd0'), counters(Z, 'i0'), hand(Z, 'hn', show(bot)), decision()];
+}
+function zoom() {                              // the size of everything: as drawn for a phone, larger on a larger screen
+  const W = root.clientWidth, H = root.clientHeight;
+  return W < (side ? 560 : 340) ? W / (side ? 560 : 340) : side ? Math.min(1.6, Math.max(1, Math.min(W / 800, H / 380))) : Math.min(1.6, Math.max(1, Math.min(W / 440, H / 800)));
+}
+function size(z) {                             // draws the page in the size z; how much too high it is then (1: it fits)
+  const W = root.clientWidth, H = root.clientHeight;
+  ph.style.width = W / z + 'px';
+  ph.style.height = H / z + 'px';
+  ph.style.transform = z === 1 ? '' : 'scale(' + z + ')';
+  low = !side && H / z < 640;
+  ph.classList.toggle('low', low);
+  ph.classList.toggle('slim', side && H / z < 345);
+  return ph.scrollHeight / (H / z);
+}
+function fit() {                               // smaller where it does not fit
+  if (!root.clientWidth || !root.clientHeight) return;
+  const z0 = zoom(), least = z0 * .88;
+  let z = z0;
+  for (let i = 0; i < 6; i++) {
+    const over = size(z);
+    if (over <= 1.002 || z < .45) break;
+    z /= Math.min(1.25, Math.max(1.02, over));
+  }
+  if (z >= least || side) return;
+  const box = ph.querySelector('.hnd'), k = box && box.querySelector('.k, .bk');          // a very large hand: it scrolls, and the buttons stay large enough
+  if (!k) return;
+  size(least);
+  const row = k.offsetHeight + 4, room = box.offsetHeight - (ph.scrollHeight - ph.clientHeight), n = Math.floor((room - row * .45) / row);
+  if (n < 1) { size(z); return; }
+  box.classList.add('scy');                    // a row that is cut in the middle shows that there is more
+  box.style.height = n * row + row * .45 + 'px';
+  if (size(least) > 1.002) { box.classList.remove('scy'); box.style.height = ''; size(z); }
+}
+function squeeze() {                           // an Artist with little room: less text instead of lines that are cut in half; the question: as many lines as fit; a button: smaller letters
+  const q = side && ph.querySelector('.ac .q'), x = q && q.querySelector('.x'), by = q && q.querySelector('.by');
+  if (x) x.style.webkitLineClamp = Math.max(1, Math.floor((q.clientHeight - (by ? by.offsetHeight + 4 : 0)) / parseFloat(getComputedStyle(x).lineHeight)));
+  const less = (list, steps) => ph.querySelectorAll(list).forEach(t => { for (const q of steps) { if (t.scrollHeight <= t.clientHeight + 1) break; t.classList.add(q); } });
+  less('.stg .t', ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7']);
+  ph.querySelectorAll('.stg .tp').forEach(t => { if (t.scrollWidth > t.clientWidth) t.classList.add('nar'); });                  // the number of the place and 「Standby」 in a narrow tile
+  less('.hnd .k, .shw .k', ['q1', 'q2', 'q3']);
+  ph.querySelectorAll('.ac .b').forEach(b => { for (const c of ['q1', 'q2', 'q3']) { if (b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1) break; b.classList.add(c); } });
+}
+function draw() {
+  if (!root) return;
+  side = root.clientWidth > root.clientHeight;
+  low = !side && root.clientHeight < 640;
+  const key = !S ? '' : S.id + '/' + S.ver + '/' + S.status + '/' + (S.q ? S.q.n : '');
+  if (key !== at) { if (S && S.status !== 'busy') shownAt = performance.now(); at = key; if (S && S.board && !(S.status === 'busy')) stack = []; }
+  const oldBar = ph && ph.querySelector('.ac'), busy = S && S.status === 'busy';
+  if (busy && oldBar && S.board && !stack.length && !msg) {       // the answer is on its way: the table stays as it is, only the buttons go (no flicker)
+    barH = oldBar.offsetHeight;
+    ph.querySelectorAll(':scope > .ov').forEach(e => e.remove());
+    ph.querySelectorAll('.can, .pick').forEach(e => e.classList.remove('can', 'pick'));
+    oldBar.replaceWith(decision());
+    return;
+  }
+  const oldBody = ph && ph.querySelector('.sh .bd'), y = oldBody ? oldBody.scrollTop : 0, oldHand = ph && ph.querySelector('.hnd'), hx = oldHand ? [oldHand.dataset.hand, oldHand.scrollLeft, oldHand.scrollTop] : null;
+  const many = side && S && S.board && S.board.players[bottomOf()].hand_n > 7;                // sideways more than one row of cards needs a higher row
+  const next = h('div', {class: 'ph ' + (side ? 'la' : 'po') + (many ? ' tallh' : '')}, S && S.board ? table() : start());
+  const top = topSheet(), sk = top ? JSON.stringify(stack[stack.length - 1]) + stack.length : null;
+  if (ph) ph.remove();
+  ph = next;
+  root.append(ph);
+  if (S && S.board) {
+    fit();
+    squeeze();
+    const box = ph.querySelector('.hnd');
+    if (hx && box.dataset.hand === hx[0]) { box.scrollLeft = hx[1]; box.scrollTop = hx[2]; }
+  }
+  barH = 0;
+  if (top) {
+    ph.append(top);
+    const body = top.querySelector('.bd'), same = lastSheet === sk;
+    if (!same) top.querySelector('.sh').classList.add('in');
+    if (same) body.scrollTop = y;
+    else if (stack[stack.length - 1].k === 'log' && tabLog === 'log') {         // the log opens at the first new line, else at its end
+      const n = body.querySelector('[data-new]');
+      body.scrollTop = n ? Math.max(0, n.getBoundingClientRect().top - body.getBoundingClientRect().top - 40) / scale() : body.scrollHeight;
+    }
+  }
+  lastSheet = sk;
+  if (msg) ph.append(h('div', {class: 'ts'}, msg));
+  need();
+}
+const scale = () => ph.getBoundingClientRect().width / ph.offsetWidth || 1;
+const asked = new Set();
+function need() {                              // cards that came into the game from outside both decks: their texts are asked for once
+  if (!S || !S.board) return;
+  const codes = new Set();
+  for (const p of S.board.players) { for (const c of (p.hand || []).concat(p.trash, p.dirs.map(d => d.code))) codes.add(c); for (const a of p.stage) if (a) [a.code, a.equip, a.equip2, ...a.songs].forEach(c => c && codes.add(c)); }
+  if (S.q) { if (S.q.cause) codes.add(S.q.cause); (S.q.shown || []).forEach(c => codes.add(c)); S.q.options.forEach(o => o.ref && o.ref.code && codes.add(o.ref.code)); }
+  const miss = [...codes].filter(c => !CARDS[c] && !asked.has(c));
+  if (!miss.length) return;
+  miss.forEach(c => asked.add(c));
+  api('/api/cards?codes=' + encodeURIComponent(miss.join(','))).then(d => { if (d && !d.error) { Object.assign(CARDS, d); draw(); } });
+}
+function make() {
+  root = h('div', {id: 'phone'});
+  document.body.insertBefore(root, document.getElementById('veil'));
+  // A tap that was made while the page was busy would land on the buttons of the next question: for a moment after a new question nothing is taken.
+  root.addEventListener('click', ev => { if (ev.isTrusted && performance.now() - shownAt < 220) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  root.addEventListener('touchstart', () => {}, {passive: true});              // without any such listener iOS Safari does not show which button is pressed (:active)
+  let was = '';
+  new ResizeObserver(() => { const now = root ? root.clientWidth + 'x' + root.clientHeight : ''; if (root && now !== was) { was = now; draw(); } }).observe(root);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && root && stack.length && !document.getElementById('veil').classList.contains('on')) { stack.pop(); draw(); } });
+}
+// on: the page is in the phone's layout.  Draws it (true), or takes it away and leaves the page to ui.html (false).
+window.BM_PHONE = {draw(on) {
+  if (!on) { if (root) { root.remove(); root = ph = null; stack = []; at = ''; lastSheet = null; } return false; }
+  if (!root) make();
+  draw();
+  return true;
+}};
+})();
+</script>
 <script>
 'use strict';
 const TOKEN = '';
@@ -326,6 +1060,8 @@ const $ = id => document.getElementById(id);
 // ---------------------------------------------------------------- the layout: a phone's (the style sheet phoneCss) or a computer's
 // The PC program: by the width of its window, as ever.  The browser version looks at the device: a touch screen with a short side under 600 px is a
 // phone, whichever way it is held; everything else goes by the width too.  The switch 画面 overrides that (prefs.layout).
+// In the browser version a phone gets a page of its own (web/phone.css in phoneCss, web/phone.js: BM_PHONE); the rules and the code for phones in this
+// file are for a narrow window of the PC program.
 const narrow = matchMedia('(max-width: 900px)'), touch = matchMedia('(pointer: coarse)');
 let phone = false;
 const isPhone = () => phone;
@@ -668,7 +1404,8 @@ async function answer(chosen, more) {
   const note = $('note') ? $('note').value : '';
   const n = S.q.n;
   logSeen = S.log.length;
-  S.q = null; S.status = 'busy'; renderAsk();
+  S.q = null; S.status = 'busy';
+  if (!onPhone()) renderAsk();
   take(await api('/api/answer', {n, chosen, note, more: more || null}));
 }
 // One form for several decisions about the same looked-at cards (ルート・リ・オーダー: one to the Trash, one to the hand, the rest under the deck).
@@ -885,7 +1622,9 @@ async function undo(n) {
   logSeen = 0; take(d);
 }
 const baseName = p => String(p || '').split(/[\\/]/).pop();
+const onPhone = () => !!window.BM_PHONE && BM_PHONE.draw(phone);       // the browser version's page for phones is drawn: there is nothing to do here
 function render() {
+  if (onPhone()) return;
   renderBoard(); renderAsk(); renderInfo(); renderPane(); markSel();
   if (overTrash != null) showTrash(overTrash);
   $('file').textContent = S && S.file ? '記録：' + baseName(S.file) : '';
