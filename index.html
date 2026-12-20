@@ -496,8 +496,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=faee7a307101"></script>
-<script src="web.js?v=faee7a307101"></script>
+<script src="config.js?v=c0be98c8f69b"></script>
+<script src="web.js?v=c0be98c8f69b"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -523,16 +523,20 @@ const nameOf = c => shortName(info(c).name);
 const epOf = c => titleOf(info(c).name).replace(/[【】「」]+/g, ' ').trim();
 const colOf = c => { const x = colsOf(c); return (x[0] || 'W') + (x[1] ? ' c2' + x[1] : ''); };          // the classes after ' c': the colour; of a Song of two colours the second one too
 // The cards on this page carry names, not codes: a code in a sentence is taken out before the name of its card and becomes the name where it stands alone.
-function plain(s) {
+// whole: the names stand there as on the cards, with the words in 【】.
+function plain(s, whole) {
   s = String(s == null ? '' : s);
   const re = /(?:ex[A-Z]|prm[A-Z]|[A-Z]{2})-\d+/g;
   let out = '', i = 0, m;
   while ((m = re.exec(s))) {
-    const c = CARDS[m[0]];
+    let code = m[0];
+    const k = code.slice(0, -1);
+    if (!CARDS[code] && CARDS[k] && s.startsWith(shortName(CARDS[k].name), m.index + k.length)) code = k;              // a name may begin with a digit: JM-20 5月の大きな怪獣
+    const c = CARDS[code];
     if (!c || /[A-Za-z0-9]/.test(s[m.index - 1] || '')) continue;
-    out += s.slice(i, m.index);
-    i = m.index + m[0].length;
-    const short = shortName(c.name), gap = /^[ \u3000]*/.exec(s.slice(i))[0].length;
+    out += s.slice(i, m.index) + (whole ? titleOf(c.name) : '');
+    i = re.lastIndex = m.index + code.length;
+    const short = shortName(c.name).trim(), gap = /^[ \u3000]*/.exec(s.slice(i))[0].length;      // (three names have a space after 】: OS-4, PA-8, PA-9)
     if (s.startsWith(c.name, i + gap)) i += gap + c.name.length - short.length;
     else if (s.startsWith(short, i + gap)) i += gap;
     else {
@@ -546,8 +550,11 @@ function plain(s) {
 const bare = s => plain(s).replace(/^《[^》]*》/, '');
 // a deck made from a deck code is called by its name here, not by the code
 const deckName = i => { const d = S.decks[i]; return /^\w{6}_\w{6}_\w{6}$/.test(d.id) ? (d.title || d.id).split('（')[0] : d.id; };
-function logLine(ln) {
-  let s = plain(logJa(ln).replace(/（[a-z][a-z0-9_]*）/g, ''));          // without the engine's own names of effects
+// whole: the cards that were made public (「… を公開（…）」) carry their whole names.  Two cards of one deck may have the same name but for the words in 【】,
+// and the log is the only place that tells which of them it was.
+function logLine(ln, whole) {
+  const ja = logJa(ln).replace(/（[a-z][a-z0-9_]*）/g, ''), k = whole ? ja.lastIndexOf(' を公開（') : -1;          // without the engine's own names of effects
+  let s = k < 0 ? plain(ja) : plain(ja.slice(0, k), true) + plain(ja.slice(k));
   S.board.players.forEach((p, i) => { if (p.name !== deckName(i)) s = s.split(p.name).join(deckName(i)); });
   return s;
 }
@@ -672,10 +679,14 @@ function freshLines() {                        // how many lines of the log the 
   const from = logSeen || !S.history.some(e => e.by === 'human' || e.by === 'auto') ? logSeen : S.log.length;
   return {from, n: S.log.slice(from).filter(x => !x.includes('--- ')).length};
 }
+function lastLine(whole) {
+  const l = S.log.filter(x => !/^T\d+ ---|mulligans/.test(x));
+  return l.length ? logLine(l[l.length - 1], whole).replace(/^T\d+ /, '') : 'まだ何も起きていません';
+}
 function ticker() {
-  const l = S.log.filter(x => !/^T\d+ ---|mulligans/.test(x)), n = freshLines().n;
+  const n = freshLines().n;
   return h('button', {class: 'tick', onclick: only({k: 'log'})}, n > 1 ? h('span', {class: 'nw'}, '新 ' + n) : null,
-    h('span', {class: 'x'}, l.length ? logLine(l[l.length - 1]).replace(/^T\d+ /, '') : 'まだ何も起きていません'), h('span', {class: 'go'}, 'ログ ▸'));
+    h('span', {class: 'x'}, lastLine(true)), h('span', {class: 'go'}, 'ログ ▸'));
 }
 
 // ---------------------------------------------------------------- the choices as rows: one row for one thing to do, the five places in five columns
@@ -910,7 +921,7 @@ function logSheet() {
   if (tabLog === 'log') {
     const from = freshLines().from, names = S.board.players.map(p => p.name);
     body = S.log.map((ln, i) => {
-      const s = logLine(ln), m = /^T(\d+) --- (\S+) の (\d+) ターン目：(.*)$/.exec(s);
+      const s = logLine(ln, true), m = /^T(\d+) --- (\S+) の (\d+) ターン目：(.*)$/.exec(s);
       if (m) return h('div', {class: 'lg turn', 'data-new': i >= from ? 1 : null}, 'T' + m[1] + '　' + m[2] + ' のターン', h('small', null, m[4].replace(/　+/g, '　')));
       const p = names[0] === names[1] ? -1 : names.findIndex(x => ln.replace(/^T\d+ /, '').startsWith(x + ' '));
       return h('div', {class: 'lg' + (p >= 0 ? ' n' + p : '') + (i >= from ? ' new' : ''), 'data-new': i >= from ? 1 : null}, s.replace(/^T\d+ /, ''));
@@ -1005,6 +1016,8 @@ function fit() {                               // smaller where it does not fit
   if (size(least) > 1.002) { box.classList.remove('scy'); box.style.height = ''; size(z); }
 }
 function squeeze() {                           // an Artist with little room: less text instead of lines that are cut in half; the question: as many lines as fit; a button: smaller letters
+  const last = ph.querySelector('.tick .x');
+  if (last.scrollWidth > last.clientWidth) last.textContent = lastLine();               // the last line of the log has one line here: too long, it goes without the words in 【】
   const q = side && ph.querySelector('.ac .q'), x = q && q.querySelector('.x'), by = q && q.querySelector('.by');
   if (x) x.style.webkitLineClamp = Math.max(1, Math.floor((q.clientHeight - (by ? by.offsetHeight + 4 : 0)) / parseFloat(getComputedStyle(x).lineHeight)));
   const less = (list, steps) => ph.querySelectorAll(list).forEach(t => { for (const q of steps) { if (t.scrollHeight <= t.clientHeight + 1) break; t.classList.add(q); } });
