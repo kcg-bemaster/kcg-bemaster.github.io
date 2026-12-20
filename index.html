@@ -496,8 +496,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=8a89fb2fe89d"></script>
-<script src="web.js?v=8a89fb2fe89d"></script>
+<script src="config.js?v=1499f6df3cd6"></script>
+<script src="web.js?v=1499f6df3cd6"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -1714,12 +1714,13 @@ function showTrash(i) {
   inner.scrollTop = y;
   markSel();
 }
-const GROUPN = [['main', 'デッキ'], ['code', 'デッキコードから作ったデッキ'], ['live', 'リーグ学習中のAI版']];
+const GROUPN = [['starter', '公式スターターデッキ'], ['main', 'デッキ'], ['code', 'デッキコードから作ったデッキ'], ['live', 'リーグ学習中のAI版']];
 function deckOptions() {
-  const out = [];
+  const out = [], seen = new Set();
   for (const [g, label] of (INIT.groups || []).concat(GROUPN)) {           // INIT.groups: those of the browser version (web/decks.json)
     const ds = INIT.decks.filter(d => d.group === g);
-    if (ds.length) out.push(h('optgroup', {label}, ds.map(deckOption)));
+    if (ds.length && !seen.has(g)) out.push(h('optgroup', {label}, ds.map(deckOption)));
+    seen.add(g);
   }
   return out;
 }

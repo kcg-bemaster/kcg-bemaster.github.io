@@ -10,19 +10,18 @@ KAMITSUBAKI CARD GAME の 2 つのデッキを、ブラウザーの中で対局�
 
 ## メニューのデッキ
 
-公式サイトの「[デッキ紹介](https://tcg.kamitsubaki.jp/news_category/deck/)」で公開された、公式大会の優勝・全勝のデッキです（メインデッキの 60 枚）。ほかのデッキは、公式デッキコードを貼ると使えます。
+公式スターターデッキ（構築済みデッキ 60 枚）の 9 種類です。カードと枚数は、公式X（@kamitsubaki_tcg）の投稿のとおりです：「カードリスト紹介」の画像（カード番号と枚数を画像から読み取ったもの）、または公式デッキコード（公式サイトの答え）。ほかのデッキは、公式デッキコードを貼ると使えます。
 
-| メニューの名前 | デッキ | 大会 | 使用 | 出どころ |
+| メニューの名前 | デッキ | 発売日 | カードと枚数の出どころ | AI |
 |---|---|---|---|---|
-| KCS3 | LO | 第3回 KAMITSUBAKI CHAMPIONSHIP 2026（2026-09-12/13）優勝 | じょっちん_奏札者 さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/4368/) |
-| KCS2 | ニューロマハンデス | 第2回 KAMITSUBAKI CHAMPIONSHIP 2026（2026-06-20/21）優勝 | Caris_Waic さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/3436/) |
-| KCS1 | 夕凪機派流 | 第1回 KAMITSUBAKI CHAMPIONSHIP 2026（2026-02-14/15）優勝 | XEX_Waic さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/2963/) |
-| KGC25 | かきょみこントロール | KAMITSUBAKI GRAND CHAMPIONSHIP 2025（2025-12-13/14）優勝 | からお さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/2810/) |
-| IBA3A | ゆうなぎおめがぁ | 第3回 KAMITSUBAKI FAN LIVE MATCH in IBA（2026-06-07）全勝 | wis さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/3407/) |
-| IBA3B | 白単 | 第3回 KAMITSUBAKI FAN LIVE MATCH in IBA（2026-06-07）全勝 | 千羽鶴@椿ノ戯レ さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/3400/) |
-| NAGOYA | うな | KAMITSUBAKI FAN LIVE MATCH in NAGOYA（2026-04-04）全勝 | イズモ@うなピポ さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/3000/) |
-| IBA2A | IBAイベント用 | 第2回 KAMITSUBAKI FAN LIVE MATCH in IBA（2026-01）全勝 | あわき さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/2954/) |
-| IBA2B | IBAニューロマVITTE | 第2回 KAMITSUBAKI FAN LIVE MATCH in IBA（2026-01）全勝 | けつあゴン@SSS さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/2953/) |
-| IBA2C | 姫凪機α　rev3 IBA ver | 第2回 KAMITSUBAKI FAN LIVE MATCH in IBA（2026-01）全勝 | ななうら さん | [公式サイトの記事](https://tcg.kamitsubaki.jp/news/2951/) |
+| S1_KAF | スターターデッキ 花譜 | 2024-10-31 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1825729472290763068)、2024-08-20） | エンジンの汎用 AI |
+| S2_RIM | スターターデッキ 理芽 | 2024-10-31 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1825730727125856384)、2024-08-20） | エンジンの汎用 AI |
+| S3_HARU | スターターデッキ 春猿火 | 2024-10-31 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1825820077884682746)、2024-08-20） | エンジンの汎用 AI |
+| S4_JOUCHO | スターターデッキ ヰ世界情緒 | 2024-10-31 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1825821323806843224)、2024-08-20） | エンジンの汎用 AI |
+| S5_KOKO | スターターデッキ 幸祜 | 2024-10-31 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1825822581355614489)、2024-08-20） | エンジンの汎用 AI |
+| S6_KAF_ASU | スターターデッキ 花譜・明透 | 2025-07-11 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1911977783447740800)、2025-04-15） | エンジンの汎用 AI |
+| S7_RIM_CIEL | スターターデッキ 理芽・CIEL | 2025-07-11 | 「カードリスト紹介」の画像（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/1912340178863005956)、2025-04-16） | エンジンの汎用 AI |
+| S8_HARU_YUNAGI | スターターデッキ 春猿火・夕凪機 | 2026-12-04 | 公式デッキコード `ZDJiYT_E0ODUt_YTE5MS`（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/2097882765920502038)、2026-09-10） | エンジンの汎用 AI |
+| S9_JOUCHO_HINAGESHI | スターターデッキ ヰ世界情緒・氷夏至 | 2026-12-04 | 公式デッキコード `NjQ3Nj_M1Mzgt_ZDlkMy`（[公式X の投稿](https://x.com/kamitsubaki_tcg/status/2097882765920502038)、2026-09-10） | エンジンの汎用 AI |
 
 ここのファイルは、プログラムの `tools/make_web.py` が作ったものです。
