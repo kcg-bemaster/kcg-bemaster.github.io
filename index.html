@@ -496,8 +496,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=c0be98c8f69b"></script>
-<script src="web.js?v=c0be98c8f69b"></script>
+<script src="config.js?v=8a89fb2fe89d"></script>
+<script src="web.js?v=8a89fb2fe89d"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -523,7 +523,7 @@ const nameOf = c => shortName(info(c).name);
 const epOf = c => titleOf(info(c).name).replace(/[【】「」]+/g, ' ').trim();
 const colOf = c => { const x = colsOf(c); return (x[0] || 'W') + (x[1] ? ' c2' + x[1] : ''); };          // the classes after ' c': the colour; of a Song of two colours the second one too
 // The cards on this page carry names, not codes: a code in a sentence is taken out before the name of its card and becomes the name where it stands alone.
-// whole: the names stand there as on the cards, with the words in 【】.
+// whole: the number of the card and its name as on the card, with the words in 【】: 「OA-8 【空想劇】CIEL」.
 function plain(s, whole) {
   s = String(s == null ? '' : s);
   const re = /(?:ex[A-Z]|prm[A-Z]|[A-Z]{2})-\d+/g;
@@ -534,7 +534,7 @@ function plain(s, whole) {
     if (!CARDS[code] && CARDS[k] && s.startsWith(shortName(CARDS[k].name), m.index + k.length)) code = k;              // a name may begin with a digit: JM-20 5月の大きな怪獣
     const c = CARDS[code];
     if (!c || /[A-Za-z0-9]/.test(s[m.index - 1] || '')) continue;
-    out += s.slice(i, m.index) + (whole ? titleOf(c.name) : '');
+    out += s.slice(i, m.index) + (whole ? code + ' ' + titleOf(c.name) : '');
     i = re.lastIndex = m.index + code.length;
     const short = shortName(c.name).trim(), gap = /^[ \u3000]*/.exec(s.slice(i))[0].length;      // (three names have a space after 】: OS-4, PA-8, PA-9)
     if (s.startsWith(c.name, i + gap)) i += gap + c.name.length - short.length;
@@ -550,8 +550,8 @@ function plain(s, whole) {
 const bare = s => plain(s).replace(/^《[^》]*》/, '');
 // a deck made from a deck code is called by its name here, not by the code
 const deckName = i => { const d = S.decks[i]; return /^\w{6}_\w{6}_\w{6}$/.test(d.id) ? (d.title || d.id).split('（')[0] : d.id; };
-// whole: the cards that were made public (「… を公開（…）」) carry their whole names.  Two cards of one deck may have the same name but for the words in 【】,
-// and the log is the only place that tells which of them it was.
+// whole: the cards that were made public (「… を公開（…）」) carry their numbers and whole names.  Two cards of one deck may have the same name but for
+// the words in 【】, or even the same whole name (OA-8 and IA-7 【空想劇】CIEL), and the log is the only place that tells which of them it was.
 function logLine(ln, whole) {
   const ja = logJa(ln).replace(/（[a-z][a-z0-9_]*）/g, ''), k = whole ? ja.lastIndexOf(' を公開（') : -1;          // without the engine's own names of effects
   let s = k < 0 ? plain(ja) : plain(ja.slice(0, k), true) + plain(ja.slice(k));
@@ -1017,7 +1017,7 @@ function fit() {                               // smaller where it does not fit
 }
 function squeeze() {                           // an Artist with little room: less text instead of lines that are cut in half; the question: as many lines as fit; a button: smaller letters
   const last = ph.querySelector('.tick .x');
-  if (last.scrollWidth > last.clientWidth) last.textContent = lastLine();               // the last line of the log has one line here: too long, it goes without the words in 【】
+  if (last.scrollWidth > last.clientWidth) last.textContent = lastLine();               // the last line of the log has one line here: too long, it goes without the numbers and the words in 【】
   const q = side && ph.querySelector('.ac .q'), x = q && q.querySelector('.x'), by = q && q.querySelector('.by');
   if (x) x.style.webkitLineClamp = Math.max(1, Math.floor((q.clientHeight - (by ? by.offsetHeight + 4 : 0)) / parseFloat(getComputedStyle(x).lineHeight)));
   const less = (list, steps) => ph.querySelectorAll(list).forEach(t => { for (const q of steps) { if (t.scrollHeight <= t.clientHeight + 1) break; t.classList.add(q); } });
