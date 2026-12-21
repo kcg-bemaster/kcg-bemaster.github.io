@@ -1,4 +1,4 @@
-# 神椿TCG BeMaster(v1.00) ブラウザー版（非公式）
+# 神椿TCG BeMaster(v1.27) ブラウザー版（非公式）
 
 個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&A：©KAMITSUBAKI STUDIO
 

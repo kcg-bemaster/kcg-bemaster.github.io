@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>神椿TCG BeMaster(v1.00)（非公式）</title>
+<title>神椿TCG BeMaster(v1.27)（非公式）</title>
 <meta name="description" content="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO">
 <meta name="apple-mobile-web-app-title" content="BeMaster">
 <style>
@@ -386,7 +386,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #phone .b { height: var(--bt, 50px); border-radius: 10px; background: var(--btn); border: 1px solid #46526a; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; text-align: center; line-height: 1.15; overflow: hidden; }
 #phone .b.go { background: var(--go); border-color: var(--go); color: #fff; }
 #phone .b.hot { border: 2px solid var(--can); background: #12291c; color: #d9fbe6; flex: 1; word-break: keep-all; padding: 0 6px; } #phone .b.hot .n { background: var(--can); color: #10151c; border-radius: 999px; min-width: 24px; padding: 2px 6px; font-size: 14px; flex: none; } #phone .b.hot .ht { min-width: min-content; } #phone .po .b.hot + .b.w { flex: .62; }
-#phone .b.sm { font-size: 12.5px; font-weight: 600; padding: 0 8px; flex: none; min-width: 46px; } #phone .b.w { flex: 1; } #phone .b.tight { font-size: 12.5px; padding: 0 6px; } #phone .b small { font-size: 11px; font-weight: 400; display: block; }
+#phone .b.sm { font-size: 12.5px; font-weight: 600; padding: 0 8px; flex: none; min-width: 46px; } #phone .po .b.sm { min-width: max(46px, var(--tap, 0px)); } #phone .b.w { flex: 1; } #phone .b.tight { font-size: 12.5px; padding: 0 6px; } #phone .b small { font-size: 11px; font-weight: 400; display: block; }
 #phone .b.okb { flex-direction: column; gap: 1px; flex: none; min-width: 74px; } #phone .b.okb br { display: none; } #phone .ft .b.okb { flex-direction: row; } #phone .q.busy { color: var(--muted); align-items: center; }
 #phone .ac .b.q1 { font-size: 12.5px; padding: 0 4px; gap: 4px; } #phone .ac .b.q1 .n { font-size: 12px; min-width: 20px; padding: 1px 5px; } #phone .ac .b.q2 { font-size: 11px; padding: 0 2px; } #phone .ac .b.q3 { font-size: 10px; line-height: 1.05; word-break: break-all; }
 #phone .la .b { width: 100%; flex: none; } #phone .la .two2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px; } #phone .la .two2 .b { padding: 0 2px; font-size: 12px; }
@@ -459,7 +459,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 <body>
 <div id="app">
   <div id="top">
-    <h1>神椿TCG BeMaster(v1.00) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
+    <h1>神椿TCG BeMaster(v1.27) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
     <button id="bNew">新しい対局</button>
     <button id="bLoad">記録を開く</button>
     <button id="bUndo" title="自分で決めた、ひとつ前の決定に戻る">一手戻す</button>
@@ -496,8 +496,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=ff707703cff6"></script>
-<script src="web.js?v=ff707703cff6"></script>
+<script src="config.js?v=971817db4bed"></script>
+<script src="web.js?v=971817db4bed"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -992,6 +992,7 @@ function size(z) {                             // draws the page in the size z; 
   ph.style.width = W / z + 'px';
   ph.style.height = H / z + 'px';
   ph.style.transform = z === 1 ? '' : 'scale(' + z + ')';
+  ph.style.setProperty('--tap', 33 / z + 'px');                  // a small button of the upright page is at least 33 px wide on the screen, in a page drawn very small too (phone.css, .po .b.sm)
   low = !side && H / z < 640;
   ph.classList.toggle('low', low);
   ph.classList.toggle('slim', side && H / z < 345);
