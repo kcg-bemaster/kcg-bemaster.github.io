@@ -496,8 +496,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=155c6b7e377b"></script>
-<script src="web.js?v=155c6b7e377b"></script>
+<script src="config.js?v=ff707703cff6"></script>
+<script src="web.js?v=ff707703cff6"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -804,6 +804,7 @@ function decision() {
   const ai = q.can_auto ? B('sm', () => { stack = []; answer('__auto__'); }, 'AIに', h('br'), '任せる') : null;
   const cause = q.cause && !isAct(q) ? B('sm', only({k: 'card', code: q.cause, look: 1}), side ? ['カード', h('br'), 'の説明'] : ['カードの', h('br'), '説明']) : null;
   const see = seen.length > room ? B('sm', only({k: 'seen', t: seen}), '見えた', h('br'), 'カード') : null;
+  // the order of the small buttons: 「カードの説明」 directly before 「AIに任せる」 wherever both are there (the user asked for it on 2026-12-21; until then the other way round)
   const minis = (...k) => h('div', {class: 'two2'}, k);
   const hot = (n, text, o) => B('hot', only(o), h('span', {class: 'ht'}, text), h('span', {class: 'n'}, n));
   if (isAct(q)) {
@@ -815,19 +816,19 @@ function decision() {
   }
   if (q.assign) {
     const list = hot(q.assign.cards.length, ['行き先を', h('wbr'), '決める'], {k: 'assign'});
-    el.append(side ? bar(list, minis(log(), ai, cause)) : bar(log(), ai, cause, list));
+    el.append(side ? bar(list, minis(log(), cause, ai)) : bar(log(), cause, ai, list));
     return el;
   }
   const none = q.options.filter(isNone), real = q.options.filter(o => !isNone(o)), w = side ? 160 : (ph ? ph.clientWidth : 390) - 30;
   if (q.multi) {
     const need = q.lo === q.hi ? q.lo : q.lo + '〜' + q.hi, list = hot(picks.length + '/' + q.hi, pickName(q, real), {k: 'pick'});
     const ok = h('button', {class: 'b go okb', disabled: !ready(), onclick: ev => { stop(ev); send(picks.slice()); }}, '決定', side ? null : h('br'), h('small', null, need + (side ? ' 枚選ぶ' : ' 枚')));
-    el.append(side ? bar(list, ok, minis(log(), ai, cause)) : bar(ai && cause ? null : log(), ai, cause, list, ok));        // (the line of the last move opens the log too)
+    el.append(side ? bar(list, ok, minis(log(), cause, ai)) : bar(ai && cause ? null : log(), cause, ai, list, ok));        // (the line of the last move opens the log too)
     return el;
   }
   // a few short choices stand in the bar itself; the others open from one button (and from the cards on the table)
   const all = q.options, text = all.map(shortLabel), yes = i => all[i].key === 'yes' || all.length === 1;
-  const small = [ai, cause, see].filter(Boolean), used = (side ? 0 : small.length * 74);
+  const small = [cause, ai, see].filter(Boolean), used = (side ? 0 : small.length * 74);
   const direct = !real.some(o => o.ref && ['art', 'card', 'hand', 'dir', 'swap', 'trash'].includes(o.ref.t));
   const beside = direct && !side ? fits(text, w - used) : null, own = direct ? fits(text, w) : null;
   const btn = (o, i, cls) => K(o, 'b w ' + cls + (yes(i) ? ' go' : ''), text[i]);
