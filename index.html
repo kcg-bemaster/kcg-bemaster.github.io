@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>神椿TCG BeMaster(v1.33)（非公式）</title>
+<title>神椿TCG BeMaster(v1.34)（非公式）</title>
 <meta name="description" content="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO">
 <meta name="apple-mobile-web-app-title" content="BeMaster">
 <style>
@@ -25,6 +25,7 @@ button:hover { border-color: #6b7890; }
 select option { background: var(--panel); color: var(--ink); }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--go); border-color: var(--go); color: #fff; }
+#bBoost.on { background: #b45309; border-color: var(--hot); color: #fff; }       /* 「AI強化」 is on */
 #app { display: grid; grid-template-rows: auto 1fr; height: 100vh; min-width: 1240px; }
 #top { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 #top h1 { font-size: 16px; margin: 0 8px 0 0; }
@@ -409,6 +410,11 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #phone .sh > header { display: flex; align-items: center; gap: 8px; padding: 9px 10px 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
 #phone .sh h3 { margin: 0; font-size: 16px; flex: 1; line-height: 1.25; } #phone .sh h3 small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; margin-top: 1px; }
 #phone .cl { flex: none; height: 44px; min-width: 76px; border-radius: 10px; background: #313b4e; font-weight: 700; font-size: 14px; text-align: center; padding: 0 10px; }
+/* 「AI強化」 (v1.34): the switch in the head of the menu, directly left of 閉じる (a class of its own: .cl are the buttons that close or go back) */
+#phone .bst { flex: none; height: 44px; min-width: 76px; border-radius: 10px; background: #313b4e; box-shadow: inset 0 0 0 1px #56617a; font-weight: 700; font-size: 14px; line-height: 1.15; text-align: center; padding: 0 10px; }
+#phone .bst small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+#phone .bst.on { background: #b45309; box-shadow: inset 0 0 0 1.5px var(--hot); color: #fff; } #phone .bst.on small { color: #fde68a; }
+#phone .mn p.bn { margin: 0; padding: 8px 10px; border-radius: 10px; background: #232b3a; color: var(--muted); font-size: 12.5px; line-height: 1.5; } #phone .mn p.bn b { color: var(--ink); } #phone .mn p.bn.on { box-shadow: inset 0 0 0 1px #b45309; }
 #phone .bd { overflow: auto; overscroll-behavior: contain; padding: 10px 12px 14px; -webkit-overflow-scrolling: touch; font-size: 14px; line-height: 1.5; flex: 1 1 auto; min-height: 0; }
 #phone .ft { padding: 8px 12px 10px; border-top: 1px solid var(--line); display: flex; gap: 8px; flex: none; } #phone .ft .b { flex: 1; height: 50px; }
 #phone .la .ov { flex-direction: row; } #phone .la .sh { width: 62%; height: 100%; max-height: none; border-radius: 16px 0 0 16px; border-top: 0; border-left: 1px solid #56617a; }
@@ -459,10 +465,11 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 <body>
 <div id="app">
   <div id="top">
-    <h1>神椿TCG BeMaster(v1.33) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
+    <h1>神椿TCG BeMaster(v1.34) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
     <button id="bNew">新しい対局</button>
     <button id="bLoad">記録を開く</button>
     <button id="bUndo" title="自分で決めた、ひとつ前の決定に戻る">一手戻す</button>
+    <button id="bBoost" aria-pressed="false" title="オンにすると、汎用ネットAIが自分のターンの終わりまで試してから決めます。強くなりますが、AIの番が長くなります。次の「新しい対局」から変わります（いまの対局は、始めたときのAIのまま続きます）">AI強化：オフ</button>
     <label><input type="checkbox" id="cHide"> 相手の手札を隠す</label>
     <label>下に表示する側
       <select id="sView">
@@ -496,8 +503,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=29070cadc995"></script>
-<script src="web.js?v=29070cadc995"></script>
+<script src="config.js?v=5063de2ef73a"></script>
+<script src="web.js?v=5063de2ef73a"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -634,7 +641,7 @@ function counters(pl, cls, shown) {
   const usable = optsWhere(r => r.t === 'trash' && r.p === me).length && S.status !== 'busy';
   return h('button', {class: 'inf n' + me + ' ' + cls, onclick: only({k: 'player', p: me})},
     h('div', {class: 'l'}, h('span', {class: 'id c' + me}, 'P' + me + ' ' + deckName(me)),
-      cur ? h('span', {class: 'tag now'}, 'ターン中') : h('span', {class: 'tag'}, S.control[me] === 'ai' ? 'AI' : '自分'),
+      cur ? h('span', {class: 'tag now'}, 'ターン中') : h('span', {class: 'tag'}, S.control[me] === 'ai' ? (S.ai && S.ai[me] && String(S.ai[me]).includes('+') ? 'AI強化' : 'AI') : '自分'),
       h('span', {class: 'use'}, cur ? [h('span', null, pl.played_artist ? '登場済' : '登場まだ'), h('span', {class: 'more'}, 'Song ' + pl.songs_this_turn), h('span', {class: 'more'}, 'Magic ' + pl.magic_this_turn)] : null),
       h('span', {class: 'vol'}, h('span', {class: 'lb'}, 'VOL'), seg, h('b', null, pl.vol), h('small', null, '/' + pl.target))),
     h('div', {class: 'l cnt'}, h('span', {class: 'ms'}, ['a', 'b', 'o'].map(k => h('span', {class: 'm m' + k + (pl.mana[k] ? '' : ' zero')}, h('i', null, MANA[k]), h('b', null, pl.mana[k])))),
@@ -784,7 +791,7 @@ function decision() {
   const el = h('div', {class: 'ac'}), q = S.q;
   const bar = (...k) => h('div', {class: 'bt'}, k), log = () => B('sm', only({k: 'log'}), 'ログ');
   if (S.status === 'busy' || (!q && S.status !== 'over')) {
-    el.append(h('div', {class: 'q busy'}, h('span', {class: 'x'}, S.error ? plain(S.error) : msg || '考えています…')));
+    el.append(h('div', {class: 'q busy'}, h('span', {class: 'x'}, S.error ? plain(S.error) : msg || (gameBoosted() ? '考えています…（AI強化）' : '考えています…'))));
     if (S.error) el.append(bar(log(), B('w', () => goBack(), '一手戻す'), B('w', () => newDlg(), '新しい対局')));
     if (barH) el.style.minHeight = barH + 'px';
     return el;
@@ -851,7 +858,7 @@ function decision() {
 function sheet(title, small, body, o) {
   o = o || {};
   return h('div', {class: 'ov', onclick: only(null)}, h('div', {class: 'sh' + (o.tall ? ' tall' : ''), role: 'dialog', onclick: stop},
-    h('header', null, stack.length > 1 ? h('button', {class: 'cl bkb', onclick: back}, '戻る') : null, o.tabs || h('h3', null, title, small ? h('small', null, small) : null), h('button', {class: 'cl', onclick: only(null)}, '閉じる')),
+    h('header', null, stack.length > 1 ? h('button', {class: 'cl bkb', onclick: back}, '戻る') : null, o.tabs || h('h3', null, title, small ? h('small', null, small) : null), o.head || null, h('button', {class: 'cl', onclick: only(null)}, '閉じる')),
     h('div', {class: 'bd'}, body), o.foot && o.foot.filter(Boolean).length ? h('div', {class: 'ft'}, o.foot) : null));
 }
 const sub = (...t) => h('div', {class: 'sub'}, t);
@@ -941,13 +948,18 @@ function menuSheet() {
   const sync = () => { $('cHide').checked = prefs.hide; $('sView').value = prefs.view; $('sLayout').value = prefs.layout; };
   if (!['phone', 'pc'].includes(prefs.layout)) prefs.layout = 'auto';
   const name = S && S.file ? baseName(S.file) : '';
+  // 「AI強化」 (v1.34): the switch sits in the head of the menu, left of 閉じる; what it does is said in the first lines below it
+  const bst = INIT && !INIT.boost ? null : h('button', {class: 'bst' + (boostOn() ? ' on' : ''), 'aria-pressed': boostOn() ? 'true' : 'false',
+    onclick: ev => { stop(ev); setBoost(!boostOn()); draw(); }}, 'AI強化', h('small', null, boostOn() ? 'オン' : 'オフ'));
   return sheet('メニュー', 'BeMaster・非公式のファンツール', h('div', {class: 'mn'},
+    bst ? h('p', {class: 'bn' + (boostOn() ? ' on' : '')}, h('b', null, 'AI強化：' + (boostOn() ? 'オン' : 'オフ')), '　' + (boostOn() ? '' : 'オンにすると、') + BOOST_TEXT,
+      boostLater() ? [h('br'), 'いまの対局は、始めたときのAIのまま続きます。次の「新しい対局」から変わります。'] : null) : null,
     h('div', {class: 'pair'}, h('button', {class: 'b mid', onclick: ev => { stop(ev); stack = []; draw(); newDlg(); }}, '新しい対局'), h('button', {class: 'b mid', onclick: ev => { stop(ev); stack = []; draw(); loadDlg(); }}, '記録を開く')),
     row('一手戻す', '', () => goBack(), !can),
     row('相手の手札を隠す', prefs.hide ? 'オン' : 'オフ', () => { prefs.hide = !prefs.hide; save(); sync(); draw(); }),
     h('div', {class: 'lbl'}, '下に表示する側'), tabs('view', [['decider', '決定中のプレイヤー'], ['turn', 'ターンプレイヤー'], ['p0', 'P0 に固定'], ['p1', 'P1 に固定']], () => { sync(); draw(); }),
     h('div', {class: 'lbl'}, '画面'), tabs('layout', [['auto', '自動'], ['phone', 'スマホ用'], ['pc', 'パソコン用']], () => { sync(); setLayout(); draw(); }),
-    h('p', null, (window.BM_CONFIG && BM_CONFIG.notice) || ''), S && S.board ? h('p', null, '乱数の種 ' + S.seed + (name ? '　記録 ' + name : '')) : null));
+    h('p', null, (window.BM_CONFIG && BM_CONFIG.notice) || ''), S && S.board ? h('p', null, '乱数の種 ' + S.seed + (name ? '　記録 ' + name : '')) : null), {head: bst});
 }
 function topSheet() {
   const o = stack[stack.length - 1];
@@ -1113,8 +1125,33 @@ let S = null, CARDS = {}, INIT = null, picks = [], assignPick = {}, tab = 'log',
 let SEL = null;                 // the card in the card panel: {code, uid (an Artist on a stage) or null}
 let overTrash = null;           // the player whose trash is open over the board, or null
 let diceSeen = -1;
-const prefs = Object.assign({hide: false, view: 'decider', layout: 'auto'}, JSON.parse(localStorage.getItem('bemaster') || localStorage.getItem('handplay') || '{}'));
+const prefs = Object.assign({hide: false, view: 'decider', layout: 'auto', boost: false}, JSON.parse(localStorage.getItem('bemaster') || localStorage.getItem('handplay') || '{}'));
 const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- 「AI強化」 (v1.34)
+// prefs.boost: in the next new game the general network AI thinks to the end of its own turn before each of its actions (netai.py, ID_BOOST).
+// A game keeps the AI it began with (its header names it), so the switch changes nothing in the game on the page.  The button of the computer's
+// layout is #bBoost; the page for phones (web/phone.js) has its own in the head of the menu.
+const BOOST_TEXT = '汎用ネットAIが、自分のターンの終わりまで試してから決めます。強くなりますが、AIの番が長くなります。';
+const boostOn = () => !!prefs.boost;
+const gameBoosted = () => !!S && (S.ai || []).some(x => x && String(x).includes('+'));        // the game on the page: is its network AI the searching one?
+function boostLater() {           // does the switch differ from the network AI of the game on the page?
+  if (!S || !S.board || S.status === 'over') return false;
+  return (S.ai || []).some(Boolean) && gameBoosted() !== boostOn();
+}
+function syncBoost() {
+  const b = $('bBoost');
+  if (!b) return;
+  b.style.display = INIT && !INIT.boost ? 'none' : '';           // a program folder without the network AI has no such switch
+  b.classList.toggle('on', boostOn());
+  b.setAttribute('aria-pressed', boostOn() ? 'true' : 'false');
+  b.textContent = 'AI強化：' + (boostOn() ? 'オン' : 'オフ') + (boostLater() ? '（次の対局から）' : '');
+}
+function setBoost(on) {
+  prefs.boost = !!on;
+  localStorage.setItem('bemaster', JSON.stringify(prefs));
+  syncBoost();
+}
 
 // ---------------------------------------------------------------- the layout: a phone's (the style sheet phoneCss) or a computer's
 // The PC program: by the width of its window, as ever.  The browser version looks at the device: a touch screen with a short side under 600 px is a
@@ -1337,7 +1374,7 @@ function playerRow(pl) {
   return h('div', {class: 'prow p' + me + (q && q.p === me ? ' deciding' : '')},
     h('div', {class: 'pn'},
       h('div', {class: 'l1', title: 'P' + me + ' ' + deck.id + '　' + (deck.title || '')}, h('span', {class: 'who'}, 'P' + me + ' ' + deck.id), h('span', {class: 'ttl2'}, deck.title || '')),
-      h('div', {class: 'tags'}, h('span', {class: 'tg', title: S.ai && S.ai[me] ? '汎用ネットAI（' + S.ai[me] + '）' : 'デッキファイルのAI'}, S.control[me] === 'ai' ? (S.ai && S.ai[me] ? '汎用ネットAI' : 'デッキAI') : '自分'),
+      h('div', {class: 'tags'}, h('span', {class: 'tg', title: S.ai && S.ai[me] ? '汎用ネットAI（' + S.ai[me] + '）' : 'デッキファイルのAI'}, S.control[me] === 'ai' ? (S.ai && S.ai[me] ? '汎用ネットAI' + (String(S.ai[me]).includes('+') ? '・強化' : '') : 'デッキAI') : '自分'),
         b.cur === me && S.status !== 'over' ? h('span', {class: 'tg turn'}, 'ターン中') : null, b.first === me ? h('span', {class: 'tg'}, '先攻') : null,
         q && q.p === me ? h('span', {class: 'tg ask'}, '決定中') : null),
       h('div', {class: 'tt', title: 'このターンにしたこと：Artistの登場 ' + (pl.played_artist ? '済' : 'まだ') + '、使用したSong ' + pl.songs_this_turn + '、使用したMagic ' + pl.magic_this_turn},
@@ -1527,7 +1564,7 @@ function renderAsk() {
       h('div', null, '記録は保存しました。「一手戻す」を押すか、「操作ログ」で戻りたいところを選ぶと、そこから打ち直せます（新しいファイルに保存され、この対局の記録は書き換えません）。'));
     return;
   }
-  if (S.status === 'busy') { el.append(h('div', {class: 'busy'}, 'デッキAIが考えています（または対局を再現しています）…')); return; }
+  if (S.status === 'busy') { el.append(h('div', {class: 'busy'}, 'デッキAIが考えています（または対局を再現しています）…' + (gameBoosted() ? '　AI強化：先まで試しているので、少し長くかかります' : ''))); return; }
   const q = S.q;
   if (!q) return;
   el.append(h('div', null, h('span', {class: 'decider p' + q.p}, 'P' + q.p + ' ' + S.decks[q.p].id + ' が決める'), ' ', h('span', {class: 'busy'}, q.n + ' 件目')));
@@ -1686,6 +1723,7 @@ async function undo(n) {
 const baseName = p => String(p || '').split(/[\\/]/).pop();
 const onPhone = () => !!window.BM_PHONE && BM_PHONE.draw(phone);       // the browser version's page for phones is drawn: there is nothing to do here
 function render() {
+  syncBoost();
   if (onPhone()) return;
   renderBoard(); renderAsk(); renderInfo(); renderPane(); markSel();
   if (overTrash != null) showTrash(overTrash);
@@ -1746,8 +1784,10 @@ async function newDlg() {
   const ctl = id => h('select', {id}, h('option', {value: 'human'}, '自分で操作する'), h('option', {value: 'ai'}, 'このデッキのAI'));
   const desc = h('div', {class: 'concept'});
   const upd = () => {
-    const ai = d => !INIT.net_ai ? '' : '\nAI：' + ($('aik') && $('aik').value === 'deck' ? 'デッキファイルのAI（以前のAI）'
-      : d.net_ai ? '汎用ネットAI' : 'デッキファイルのAI（このデッキは、同じ60枚どうしの対局で汎用ネットAIに勝ち越したので、そのまま）');
+    const bst = boostOn() && !!INIT.boost;
+    const ai = d => !INIT.net_ai ? '' : '\nAI：' + ($('aik') && $('aik').value === 'deck' ? 'デッキファイルのAI（以前のAI' + (bst ? '。AI強化は効きません' : '') + '）'
+      : (bst ? d.net_ai_boost : d.net_ai) ? '汎用ネットAI' + (bst ? '（AI強化：オン）' : '')
+      : 'デッキファイルのAI（このデッキは、同じ60枚どうしの対局で汎用ネットAIに勝ち越したので、そのまま' + (bst ? '。AI強化は効きません' : '') + '）');
     const f = (p, v) => { const d = INIT.decks.find(x => x.id === v); return d ? h('div', null, h('b', null, p + ' ' + d.id + '（' + d.file + '）' + (d.kinds ? '　' + ['A', 'S', 'M', 'D'].filter(k => d.kinds[k]).map(k => KIND[k] + ' ' + d.kinds[k]).join('・') : '')), ai(d) + '\n' + (d.concept || '') + '\n\n') : null; };
     desc.replaceChildren(f('P0', $('dA').value), f('P1', $('dB').value),
       ...INIT.decks.filter(d => d.problems && d.problems.length).map(d => h('div', {class: 'err'}, d.id + '（使えません）：' + d.problems.join('；'))));
@@ -1761,6 +1801,9 @@ async function newDlg() {
       ...(INIT.net_ai ? [h('label', null, 'AI の種類'), h('select', {id: 'aik', onchange: () => upd()},
         h('option', {value: 'net'}, '汎用ネットAI（どのデッキにも使える、学習した1つのAI。v1.33 から）'),
         h('option', {value: 'deck'}, '以前のAI（デッキファイルごとのAI）'))] : []),
+      ...(INIT.boost ? [h('label', null, 'AI強化'), h('select', {id: 'bst', title: BOOST_TEXT, onchange: () => { setBoost($('bst').value === 'on'); upd(); }},
+        h('option', {value: 'off'}, 'オフ（今までどおり、1手ずつ決める）'),
+        h('option', {value: 'on'}, 'オン（先まで試して決める。強いが、AIの番が長い）'))] : []),
       h('label', null, '乱数の種'), h('input', {type: 'text', id: 'seed', placeholder: '空欄＝ランダム。同じ数字を入れると、同じ配り方になります'}),
       h('label', null, '先攻'), h('select', {id: 'first'}, h('option', {value: 'r'}, 'ランダム'), h('option', {value: '0'}, 'P0'), h('option', {value: '1'}, 'P1')),
       h('label', null, 'VOLノイズ'), h('label', null, h('input', {type: 'checkbox', id: 'an'}), ' ノイズを取るときに聞かず、一番上の1枚を自動で取る（ノイズは裏向きで、どれを選んでも中身は見えません）'),
@@ -1770,6 +1813,7 @@ async function newDlg() {
         : 'デッキ：' + INIT.decks_folder + '（.py を 1 つ置くと 1 つ増えます）　記録：' + INIT.folder + '　AI学習用：' + INIT.train)));
   if (INIT.decks.some(d => d.id === INIT.first)) $('dA').value = INIT.first;
   $('dB').value = INIT.decks.some(d => d.id === INIT.rival) ? INIT.rival : INIT.decks[0].id;
+  if ($('bst')) $('bst').value = boostOn() ? 'on' : 'off';          // the same switch as the button 「AI強化」 (prefs.boost)
   $('dA').addEventListener('change', upd); $('dB').addEventListener('change', upd); upd();
 }
 const CODE_RE = /(^|[^A-Za-z0-9_])[A-Za-z0-9]{6}_[A-Za-z0-9]{6}_[A-Za-z0-9]{6}(?![A-Za-z0-9_])/;
@@ -1818,7 +1862,7 @@ async function startNew() {
   const first = $('first').value, seed = $('seed').value.trim();
   if (seed && !/^\d+$/.test(seed)) { alert('乱数の種は数字で入れてください'); return; }
   const body = {a: $('fA').value.trim() || $('dA').value, b: $('fB').value.trim() || $('dB').value, seed: seed || null, first: first === 'r' ? null : +first,
-    control: [$('cA').value, $('cB').value], options: {auto_noise: $('an').checked, ai: $('aik') ? $('aik').value : 'deck'}};
+    control: [$('cA').value, $('cB').value], options: {auto_noise: $('an').checked, ai: $('aik') ? $('aik').value : 'deck', boost: boostOn()}};
   const d = await api('/api/new', body);
   if (d.error && !d.status) { alert(d.error); return; }
   closeDlg(); closeOver(); logSeen = 0; CARDS = {}; SEL = null; diceSeen = -1; take(d);
@@ -1861,6 +1905,8 @@ function webRecords() {
 $('bNew').addEventListener('click', newDlg);
 $('bLoad').addEventListener('click', loadDlg);
 $('bUndo').addEventListener('click', () => undo(null));
+$('bBoost').addEventListener('click', () => setBoost(!boostOn()));
+syncBoost();
 $('cHide').checked = prefs.hide; $('sView').value = prefs.view;
 $('cHide').addEventListener('change', () => { prefs.hide = $('cHide').checked; localStorage.setItem('bemaster', JSON.stringify(prefs)); render(); });
 $('sView').addEventListener('change', () => { prefs.view = $('sView').value; localStorage.setItem('bemaster', JSON.stringify(prefs)); render(); });
