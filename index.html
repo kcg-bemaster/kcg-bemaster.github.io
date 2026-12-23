@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>神椿TCG BeMaster(v1.32)（非公式）</title>
+<title>神椿TCG BeMaster(v1.33)（非公式）</title>
 <meta name="description" content="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO">
 <meta name="apple-mobile-web-app-title" content="BeMaster">
 <style>
@@ -459,7 +459,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 <body>
 <div id="app">
   <div id="top">
-    <h1>神椿TCG BeMaster(v1.32) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
+    <h1>神椿TCG BeMaster(v1.33) <small id="bmnote" title="個人が作った非公式のページです。KAMITSUBAKI STUDIO、KAMITSUBAKI CARD GAME の公式サイトとは関係ありません。カードの文と公式 Q&amp;A：©KAMITSUBAKI STUDIO" onclick="alert(this.title)" style="font-size:11px;font-weight:400;color:#9aa6b8;margin-left:4px">非公式のファンツール</small></h1>
     <button id="bNew">新しい対局</button>
     <button id="bLoad">記録を開く</button>
     <button id="bUndo" title="自分で決めた、ひとつ前の決定に戻る">一手戻す</button>
@@ -496,8 +496,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 </div>
 <div id="veil"><div id="dlg"></div></div>
 <div id="menu"></div>
-<script src="config.js?v=0ab6eb87f304"></script>
-<script src="web.js?v=0ab6eb87f304"></script>
+<script src="config.js?v=29070cadc995"></script>
+<script src="web.js?v=29070cadc995"></script>
 <script>
 // 神椿TCG BeMaster のブラウザー版：スマホ用の画面（盤面を 1 画面に収め、細かいものは押すと開く）。
 // tools/make_web.py が index.html の中に入れる。ui.html の render() と answer() が、画面が「スマホ用」のときだけ BM_PHONE.draw() を呼ぶ。
@@ -1337,7 +1337,7 @@ function playerRow(pl) {
   return h('div', {class: 'prow p' + me + (q && q.p === me ? ' deciding' : '')},
     h('div', {class: 'pn'},
       h('div', {class: 'l1', title: 'P' + me + ' ' + deck.id + '　' + (deck.title || '')}, h('span', {class: 'who'}, 'P' + me + ' ' + deck.id), h('span', {class: 'ttl2'}, deck.title || '')),
-      h('div', {class: 'tags'}, h('span', {class: 'tg'}, S.control[me] === 'ai' ? 'デッキAI' : '自分'),
+      h('div', {class: 'tags'}, h('span', {class: 'tg', title: S.ai && S.ai[me] ? '汎用ネットAI（' + S.ai[me] + '）' : 'デッキファイルのAI'}, S.control[me] === 'ai' ? (S.ai && S.ai[me] ? '汎用ネットAI' : 'デッキAI') : '自分'),
         b.cur === me && S.status !== 'over' ? h('span', {class: 'tg turn'}, 'ターン中') : null, b.first === me ? h('span', {class: 'tg'}, '先攻') : null,
         q && q.p === me ? h('span', {class: 'tg ask'}, '決定中') : null),
       h('div', {class: 'tt', title: 'このターンにしたこと：Artistの登場 ' + (pl.played_artist ? '済' : 'まだ') + '、使用したSong ' + pl.songs_this_turn + '、使用したMagic ' + pl.magic_this_turn},
@@ -1746,7 +1746,9 @@ async function newDlg() {
   const ctl = id => h('select', {id}, h('option', {value: 'human'}, '自分で操作する'), h('option', {value: 'ai'}, 'このデッキのAI'));
   const desc = h('div', {class: 'concept'});
   const upd = () => {
-    const f = (p, v) => { const d = INIT.decks.find(x => x.id === v); return d ? h('div', null, h('b', null, p + ' ' + d.id + '（' + d.file + '）' + (d.kinds ? '　' + ['A', 'S', 'M', 'D'].filter(k => d.kinds[k]).map(k => KIND[k] + ' ' + d.kinds[k]).join('・') : '')), '\n' + (d.concept || '') + '\n\n') : null; };
+    const ai = d => !INIT.net_ai ? '' : '\nAI：' + ($('aik') && $('aik').value === 'deck' ? 'デッキファイルのAI（以前のAI）'
+      : d.net_ai ? '汎用ネットAI' : 'デッキファイルのAI（このデッキは、同じ60枚どうしの対局で汎用ネットAIに勝ち越したので、そのまま）');
+    const f = (p, v) => { const d = INIT.decks.find(x => x.id === v); return d ? h('div', null, h('b', null, p + ' ' + d.id + '（' + d.file + '）' + (d.kinds ? '　' + ['A', 'S', 'M', 'D'].filter(k => d.kinds[k]).map(k => KIND[k] + ' ' + d.kinds[k]).join('・') : '')), ai(d) + '\n' + (d.concept || '') + '\n\n') : null; };
     desc.replaceChildren(f('P0', $('dA').value), f('P1', $('dB').value),
       ...INIT.decks.filter(d => d.problems && d.problems.length).map(d => h('div', {class: 'err'}, d.id + '（使えません）：' + d.problems.join('；'))));
   };
@@ -1756,6 +1758,9 @@ async function newDlg() {
       code('A'),
       h('label', null, 'P1 のデッキ'), sel('dB'), h('label', null, 'P1 の操作'), ctl('cB'),
       code('B'),
+      ...(INIT.net_ai ? [h('label', null, 'AI の種類'), h('select', {id: 'aik', onchange: () => upd()},
+        h('option', {value: 'net'}, '汎用ネットAI（どのデッキにも使える、学習した1つのAI。v1.33 から）'),
+        h('option', {value: 'deck'}, '以前のAI（デッキファイルごとのAI）'))] : []),
       h('label', null, '乱数の種'), h('input', {type: 'text', id: 'seed', placeholder: '空欄＝ランダム。同じ数字を入れると、同じ配り方になります'}),
       h('label', null, '先攻'), h('select', {id: 'first'}, h('option', {value: 'r'}, 'ランダム'), h('option', {value: '0'}, 'P0'), h('option', {value: '1'}, 'P1')),
       h('label', null, 'VOLノイズ'), h('label', null, h('input', {type: 'checkbox', id: 'an'}), ' ノイズを取るときに聞かず、一番上の1枚を自動で取る（ノイズは裏向きで、どれを選んでも中身は見えません）'),
@@ -1813,7 +1818,7 @@ async function startNew() {
   const first = $('first').value, seed = $('seed').value.trim();
   if (seed && !/^\d+$/.test(seed)) { alert('乱数の種は数字で入れてください'); return; }
   const body = {a: $('fA').value.trim() || $('dA').value, b: $('fB').value.trim() || $('dB').value, seed: seed || null, first: first === 'r' ? null : +first,
-    control: [$('cA').value, $('cB').value], options: {auto_noise: $('an').checked}};
+    control: [$('cA').value, $('cB').value], options: {auto_noise: $('an').checked, ai: $('aik') ? $('aik').value : 'deck'}};
   const d = await api('/api/new', body);
   if (d.error && !d.status) { alert(d.error); return; }
   closeDlg(); closeOver(); logSeen = 0; CARDS = {}; SEL = null; diceSeen = -1; take(d);

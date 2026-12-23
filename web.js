@@ -54,7 +54,7 @@
   async function boot() {
     await new Promise(r => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r) : r()));
     const t0 = performance.now();
-    say('準備しています（1/4）：Python を読み込んでいます。\n初めてのときは約 15 MB を読み込むので、少し時間がかかります。2 回目からは速くなります。');
+    say('準備しています（1/4）：Python を読み込んでいます。\n初めてのときは約 18 MB を読み込むので、少し時間がかかります。2 回目からは速くなります。');
     await script(PYODIDE + 'pyodide.js');
     py = await loadPyodide({indexURL: PYODIDE, env: {PYTHONHASHSEED: '0'}});
     say('準備しています（2/4）：numpy を読み込んでいます。');
